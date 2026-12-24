@@ -36,6 +36,7 @@ h1{font-size:clamp(28px,6vw,40px)}
 #own{padding-block:20px;border-bottom:1px solid var(--line)}#own h2{font-size:26px;margin-bottom:12px}#own label{font-weight:600}#own input{display:block;width:100%;font-size:16px;min-height:46px;padding:8px 12px;margin-top:4px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}#ownp{margin-block:10px 14px}
 #tour{padding-block:20px;border-bottom:1px solid var(--line)}#tour h2{font-size:26px;margin-bottom:10px}#tour label{font-weight:600}
 .row{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:6px}.row input,.row select{flex:1 1 220px;font-size:16px;min-height:46px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}
+#tplay,#tlive{margin-top:12px}#tlive a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
 #tmsg{margin-top:10px;font-weight:600}#tmsg:empty{display:none}#tour summary{padding-block:12px;cursor:pointer;color:var(--soft)}#ttext{display:block;width:100%;font:inherit;font-size:16px;padding:10px 12px;margin-bottom:8px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:inherit}
 .fine{font-size:14px;color:var(--soft);max-width:70ch;margin-top:4px}
 #route{padding-top:20px}#route h2{font-size:26px}
@@ -80,10 +81,10 @@ h1{font-size:clamp(28px,6vw,40px)}
 <form id="tour" novalidate><h2>Πρόγραμμα tour</h2>
 <label for="turl">Διεύθυνση URL του tour</label>
 <div class="row"><input id="turl" type="url" inputmode="url" autocomplete="url" placeholder="https://…"><button class="main" id="tgo">Βρες τη σημερινή διαδρομή</button></div>
-<p id="tmsg" role="status"></p>
+<p id="tmsg" role="status"></p><p id="tlive" hidden><a class="main" href="https://giannisjome.github.io/xenagos/" target="_blank" rel="noopener">Άνοιξε την κανονική εφαρμογή</a></p><button type="button" class="main" id="tplay" hidden>Ξεκίνα την ξενάγηση</button>
 <div class="row" id="tday" hidden><label for="tpick">Ημέρα</label><select id="tpick"></select></div>
 <div class="row" id="tstart" hidden><label for="tfirst">Πρώτη ημέρα του tour</label><input id="tfirst" type="date"></div>
-<details><summary>Δεν ανοίγει η σελίδα; Επικόλλησε το πρόγραμμα</summary><textarea id="ttext" rows="6" aria-label="Κείμενο προγράμματος" placeholder="24/12/2026: Ηράκλειο, Κνωσός, Αρχάνες&#10;25/12/2026: Ρέθυμνο, Μονή Αρκαδίου"></textarea><button type="button" class="alt" id="tpaste">Διάβασε το κείμενο</button></details>
+<details><summary>Ή επικόλλησε το πρόγραμμα του tour</summary><textarea id="ttext" rows="6" aria-label="Κείμενο προγράμματος" placeholder="24/12/2026: Ηράκλειο, Κνωσός, Αρχάνες&#10;25/12/2026: Ρέθυμνο, Μονή Αρκαδίου"></textarea><button type="button" class="alt" id="tpaste">Φτιάξε διαδρομή και ξενάγηση</button></details>
 <p class="fine">Αν το site δεν επιτρέπει άμεση ανάγνωση, η διεύθυνση στέλνεται στην υπηρεσία Jina Reader για να τη διαβάσει. Μη βάζεις ιδιωτικούς συνδέσμους κράτησης.</p></form>
 <section id="route"><h2>Η διαδρομή σου</h2>
 <ol id="stops"></ol>
@@ -553,30 +554,40 @@ function readPlan(text,firstDay){const t=flat(text),T=new Date(),marks=[];
  const week=pack(cut(wk));if(week.length>1)return{days:week.map(x=>({...x,key:iso(plus(T,(+x.key-T.getDay()+7)%7))})).sort((a,b)=>a.key<b.key?-1:1)};
  const all=placesIn(text);return{days:all.length?[{key:'',stops:all}]:[]}}
 let planText='',plan=null;
-function usePlan(text,firstDay){planText=text;plan=readPlan(text,firstDay);const today=iso(new Date()),D=plan.days,busy=moving();
+function usePlan(text,firstDay){$('tplay').hidden=true;planText=text;plan=readPlan(text,firstDay);const today=iso(new Date()),D=plan.days,busy=moving();
  $('tstart').hidden=!plan.need&&!plan.first;if(plan.first)$('tfirst').value=plan.first;$('tday').hidden=D.length<2;
  if(plan.need){$('tmsg').textContent=`Βρήκα πρόγραμμα ${plan.n} ημερών χωρίς ημερομηνίες. Βάλε την πρώτη ημέρα του tour.`;return}
- if(!D.length){$('tmsg').textContent='Διάβασα τη σελίδα, αλλά δεν βρήκα μέρη της Κρήτης που να γνωρίζω. Διάλεξε τις στάσεις με το χέρι.';return}
+ if(!D.length){$('tmsg').textContent='Δεν βρήκα στο πρόγραμμα μέρη της Κρήτης που να γνωρίζω. Διάλεξε τις στάσεις με το χέρι.';return}
  $('tpick').replaceChildren(...D.map((d,i)=>new Option(d.key?pretty(d.key)+(d.key===today?' (σήμερα)':''):'Όλο το πρόγραμμα',i)));
  if(busy){$('tmsg').textContent='Το πρόγραμμα διαβάστηκε. Σταμάτα πρώτα την ξενάγηση για να αλλάξει η διαδρομή.';return}
  const i=D.findIndex(d=>d.key===today||!d.key);
  if(i>=0)pickDay(i);else{const n=D.findIndex(d=>d.key>today);$('tday').hidden=false;if(n>=0){pickDay(n,'Σήμερα δεν υπάρχει διαδρομή. Έβαλα την επόμενη: ')}else pickDay(D.length-1,'Το tour έχει ολοκληρωθεί. Έβαλα την τελευταία ημέρα: ')}}
-function pickDay(i,pre=''){const d=plan.days[i];$('tpick').value=i;route=d.stops.slice(0,10).map(p=>({p}));edited();
- $('tmsg').textContent=(pre||(!d.key?'Δεν βρήκα ημερομηνίες, οπότε έβαλα όλα τα μέρη με τη σειρά που αναφέρονται: ':d.key===iso(new Date())?'Σημερινή διαδρομή, ':''))+(d.key?pretty(d.key)+': ':'')+d.stops.slice(0,10).map(p=>p.n).join(', ')+'.'+(d.stops.length>10?` Χωρούν 10 στάσεις, άφησα έξω ${d.stops.length-10}.`:'')+' Έλεγξε τις στάσεις πριν ξεκινήσεις.'}
+function pickDay(i,pre=''){$('tplay').hidden=false;const d=plan.days[i];$('tpick').value=i;route=d.stops.slice(0,10).map(p=>({p}));edited();
+ $('tmsg').textContent=(pre||(!d.key?'Δεν βρήκα ημερομηνίες, οπότε έβαλα όλα τα μέρη με τη σειρά που αναφέρονται: ':d.key===iso(new Date())?'Σημερινή διαδρομή, ':''))+(d.key?pretty(d.key)+': ':'')+d.stops.slice(0,10).map(p=>p.n).join(', ')+'.'+(d.stops.length>10?` Χωρούν 10 στάσεις, άφησα έξω ${d.stops.length-10}.`:'')+' Η διαδρομή και η ξενάγηση είναι έτοιμες.'}
 const htmlText=h=>{const d=new DOMParser().parseFromString(h,'text/html');d.querySelectorAll('script,style,noscript,nav,footer,svg,template').forEach(e=>e.remove());d.querySelectorAll('br,p,div,li,tr,td,th,h1,h2,h3,h4,h5,h6,section,article,dt,dd').forEach(e=>e.append('\n'));return d.title+'\n'+(d.body?.textContent||'')};
 const get=async(u,ms)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{signal:c.signal,credentials:'omit'});if(!r.ok)throw new Error(r.status);return await r.text()}finally{clearTimeout(t)}};
-async function readTour(){let u=$('turl').value.trim();if(!u){$('tmsg').textContent='Βάλε πρώτα τη διεύθυνση του tour.';return}
- if(!/^https?:\/\//i.test(u))u='https://'+u;try{u=new URL(u).href}catch{$('tmsg').textContent='Η διεύθυνση δεν είναι σωστή. Πρέπει να μοιάζει με https://site.gr/tour';return}
- $('turl').value=u;$('tgo').disabled=true;$('tmsg').textContent='Διαβάζω τη σελίδα του tour.';let x='';
+const WHY={login:'Η σελίδα ζητά σύνδεση με λογαριασμό, οπότε δεν μπορώ να δω το πρόγραμμα.',block:'Το site δεν επιτρέπει να το διαβάσει άλλη εφαρμογή.',gone:'Η σελίδα δεν βρέθηκε. Έλεγξε αν η διεύθυνση είναι σωστή.',busy:'Η υπηρεσία ανάγνωσης έχει πολλή κίνηση. Δοκίμασε ξανά σε ένα λεπτό.',slow:'Η σελίδα άργησε πολύ να απαντήσει. Δοκίμασε ξανά.',net:'Δεν υπάρχει σύνδεση στο internet.',other:'Η σελίδα δεν μπόρεσε να διαβαστεί.'};
+const reason=c=>({401:'login',403:'block',451:'block',404:'gone',410:'gone',429:'busy'})[c]||'other';
+async function readTour(){$('tplay').hidden=true;let u=$('turl').value.trim();if(!u){$('tmsg').textContent='Βάλε πρώτα τη διεύθυνση του tour.';return}
+ if(!/^https?:\/\//i.test(u))u='https://'+u;try{const x=new URL(u);if(!x.hostname.includes('.'))throw 0;u=x.href}catch{$('tmsg').textContent='Η διεύθυνση δεν είναι σωστή. Πρέπει να μοιάζει με https://site.gr/tour';return}
+ $('turl').value=u;$('tplay').hidden=true;$('tgo').disabled=true;$('tmsg').textContent='Ψάχνω τη διαδρομή στη σελίδα. Μπορεί να πάρει έως μισό λεπτό.';let x='',why='';
  try{x=htmlText(await get(u,8000))}catch{}
  // αν δεν επιτρέπεται άμεση ανάγνωση, ή η σελίδα γεμίζει με script, τη διαβάζει ο Jina Reader
- if(!x||!placesIn(x).length)try{x=(await get('https://r.jina.ai/'+u,40000)).replace(/!\[[^\]]*\]\([^)]*\)/g,'').replace(/\]\([^)]*\)/g,']').replace(/^(?:URL Source|Final URL|Published Time):.*$/gm,'').replace(/https?:\/\/\S+/g,'')}catch{}
+ if(!x||!placesIn(x).length)try{let y=await get('https://r.jina.ai/'+u,45000);const e=y.match(/Warning: Target URL returned error (\d{3})/);
+   y=y.replace(/!\[[^\]]*\]\([^)]*\)/g,'').replace(/\]\([^)]*\)/g,']').replace(/^(?:URL Source|Final URL|Published Time|Warning):.*$/gm,'').replace(/https?:\/\/\S+/g,'');
+   if(placesIn(y).length)x=y;else if(e)why=reason(+e[1]);else if(/just a moment|captcha|verify you are human|access denied/i.test(y))why='block';else if(/\b(?:log ?in|sign ?in)\b|σύνδεση|είσοδος/i.test(y)&&y.length<4000)why='login';else x=x||y}
+  catch(e){why=!navigator.onLine?'net':e?.name==='AbortError'?'slow':reason(+e?.message)}
  $('tgo').disabled=false;
- if(!x){$('tmsg').textContent=framed?'Μέσα στο Claude δεν διαβάζονται άλλες σελίδες. Άνοιξε την εφαρμογή στο δικό σου site ή επικόλλησε το πρόγραμμα.':'Η σελίδα δεν άνοιξε. Ίσως θέλει σύνδεση ή μπλοκάρει την ανάγνωση. Επικόλλησε παρακάτω το πρόγραμμα.';return}
+ if(why&&!placesIn(x).length){$('tmsg').textContent=WHY[why]+(why==='net'||why==='gone'?'':' Αντίγραψε το πρόγραμμα από τη σελίδα και επικόλλησέ το παρακάτω.');$('tour').querySelector('details').open=why!=='net'&&why!=='gone';return}
  usePlan(x);keepTour()}
 const keepTour=()=>{try{localStorage.setItem('crete-tour',JSON.stringify({u:$('turl').value,text:$('ttext').value.slice(0,20000),first:$('tfirst').value,day:iso(new Date())}))}catch{}};
 $('tour').onsubmit=e=>{e.preventDefault();readTour()};
-$('tpaste').onclick=()=>{const t=$('ttext').value.trim();if(!t){$('tmsg').textContent='Επικόλλησε πρώτα το πρόγραμμα.';return}usePlan(t);keepTour()};
+// επικόλληση: βρίσκει αμέσως τη διαδρομή, χωρίς να διαβάζει φωναχτά το κείμενο
+function pasted(){const t=$('ttext').value.trim();if(!t){$('tmsg').textContent='Επικόλλησε πρώτα το πρόγραμμα.';return}
+ if(/^https?:\/\/\S+$/i.test(t)){$('ttext').value='';$('turl').value=t;if(!framed)return readTour();$('tmsg').textContent='Μέσα στο Claude δεν ανοίγουν άλλες σελίδες.';return}
+ usePlan(t);keepTour();$('tour').scrollIntoView()}
+$('tpaste').onclick=pasted;$('ttext').addEventListener('paste',()=>setTimeout(pasted));
+$('tplay').onclick=()=>{if(!moving())$('go').click();$('tplay').hidden=true;tab(2)};
 $('tpick').onchange=e=>{if(!moving())pickDay(+e.target.value)};
 $('tfirst').onchange=e=>{if(e.target.value&&planText){usePlan(planText,e.target.value);keepTour()}};
 
@@ -585,7 +596,7 @@ function start(d){d=d||{};if(d.q)$('q').value=d.q;if(d.reg)$('reg').value=d.reg;
  let mineIn=d.own;if(!mineIn)try{mineIn=JSON.parse(localStorage.getItem('crete-own'))}catch{}
  if(Array.isArray(mineIn))for(const o of mineIn)if(o&&o.n&&isFinite(o.la)&&isFinite(o.lo)&&!P.some(p=>p.n===o.n))addOwn(o);
  unpack(d.route);if(!framed&&!d.route)try{unpack(JSON.parse(localStorage.getItem('crete-route')))}catch{}
- if(framed){if(!d.route)route=['Κνωσός','Αρχάνες','Φαιστός'].map(n=>({p:P.find(p=>p.n===n)}));$('note').textContent='Παράδειγμα διαδρομής, χωρίς GPS: η κίνηση εδώ είναι προσομοίωση. Άλλαξε τις στάσεις όπως θέλεις.';setPos(d.la||35.298,d.lo||25.163,'demo')}
+ if(framed){$('turl').disabled=$('tgo').disabled=true;$('tlive').hidden=false;$('tour').querySelector('details').open=true;$('tmsg').textContent='Μέσα στο Claude δεν ανοίγουν διευθύνσεις tour. Χρησιμοποίησε την κανονική εφαρμογή ή επικόλλησε το πρόγραμμα παρακάτω.';if(!d.route)route=['Κνωσός','Αρχάνες','Φαιστός'].map(n=>({p:P.find(p=>p.n===n)}));$('note').textContent='Παράδειγμα διαδρομής, χωρίς GPS: η κίνηση εδώ είναι προσομοίωση. Άλλαξε τις στάσεις όπως θέλεις.';setPos(d.la||35.298,d.lo||25.163,'demo')}
  else{show(P[0]);rows();$('status').textContent='Βάλε το URL του tour ή διάλεξε στάσεις.';first=false}
  panel();
  // αποθηκευμένο tour: αν άλλαξε η μέρα, φέρνει μόνο του τη νέα διαδρομή
