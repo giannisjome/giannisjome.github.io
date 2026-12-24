@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="el"><head><meta charset="utf-8">
 <title>Ξεναγός Κρήτης</title>
-<meta name="claude:search" content="Εφαρμογή-ξεναγός για την Κρήτη. Crete audio tour guide app: plan a route with numbered stops, track your progress on a map of the island, add places with your own names, and hear the name and a short fact for each place in Greek. Blue sea map with sand-coloured island, place card, and a searchable list of sights sorted by distance.">
+<meta name="claude:search" content="Εφαρμογή-ξεναγός για την Κρήτη. Crete audio tour guide app: plan a route with numbered stops, track your progress on a map of the island, add places with your own names, read in a text tab which places will be mentioned, and hear them in a recorded Greek male voice. Blue sea map with sand-coloured island, place card, and a searchable list of sights sorted by distance.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600;800&display=swap">
 <style>
@@ -43,6 +43,13 @@ h1{font-size:clamp(28px,6vw,40px)}
 #stops .done{color:var(--soft)}#stops .now span{font-weight:800}#stops small{font-size:14px;color:var(--soft)}
 #next{font-weight:800;font-size:21px;line-height:1.25}#prog{color:var(--soft)}
 #meter{height:8px;border-radius:4px;background:var(--line);margin:8px 0 14px;overflow:hidden}#meter i{display:block;height:100%;width:0;background:var(--red)}
+#tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-top:8px}
+#tabs button{flex:1;background:none;border:0;border-bottom:4px solid transparent;padding:10px 6px;font-weight:600;color:var(--soft);min-height:52px}
+#tabs [aria-selected=true]{color:var(--ink);border-color:var(--red)}
+#p2{padding-block:18px 40px}#hint{color:var(--soft);max-width:66ch}
+#script{list-style:none;margin:8px 0 0;padding:0}#script li{padding:14px 0;border-bottom:1px solid var(--line);max-width:72ch}
+#script small{font-size:14px;color:var(--soft);display:block}#script small::first-letter{text-transform:uppercase}#script b{font-size:20px;line-height:1.25;display:block}#script .stop small{color:var(--red);font-weight:600}
+#script .past b,#script .past p{color:var(--soft);font-weight:400}#script button{margin-top:8px}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:14px;border-bottom:1px solid var(--line)}
 .main{background:var(--red);color:var(--onred);border:0;border-radius:10px;padding:8px 18px;font-weight:600}
 .alt{background:none;border:1.5px solid var(--line);border-radius:10px;padding:8px 14px;font-weight:600;text-decoration:none;color:inherit;display:inline-flex;align-items:center;min-height:44px}
@@ -59,6 +66,9 @@ h1{font-size:clamp(28px,6vw,40px)}
 .acts{display:flex;flex-wrap:wrap;gap:10px}
 </style>
 <div class="wrap">
+<div id="tabs" role="tablist" aria-label="Προβολή"><button role="tab" id="t1" aria-controls="p1" aria-selected="true">Διαδρομή</button><button role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1">Τι θα ακούσεις</button></div>
+<section id="p2" role="tabpanel" aria-labelledby="t2" hidden><p id="hint"></p><ol id="script"></ol></section>
+<div id="p1" role="tabpanel" aria-labelledby="t1">
 <form id="own" hidden><h2 id="ownh">Νέο δικό μου μέρος</h2>
 <label for="ownn">Όνομα</label><input id="ownn" maxlength="40" autocomplete="off" placeholder="π.χ. Το σπίτι του παππού">
 <p id="ownp" role="status"></p>
@@ -76,7 +86,7 @@ h1{font-size:clamp(28px,6vw,40px)}
 <section id="card">
 <p id="where"></p><h2 id="name"></h2><p id="meta"></p><p id="text"></p><button class="alt" id="more">Περισσότερα</button><dl id="facts"></dl>
 <div class="acts"><button class="main" id="say">Άκουσέ το</button><button class="alt" id="put">Βάλ’ το στη διαδρομή</button><button class="alt" id="ren" hidden>Αλλαγή ονόματος ή θέσης</button><button class="alt" id="del" hidden>Διαγραφή</button><a class="alt" id="nav" target="_blank" rel="noopener">Οδηγίες διαδρομής</a></div>
-</section></div>
+</section></div></div>
 <style>
 .list{border-top:1px solid var(--line);padding-block:22px 40px}
 .list h2{font-size:26px}
@@ -88,12 +98,12 @@ h1{font-size:clamp(28px,6vw,40px)}
 #rows b{font-weight:600}#rows small{font-size:14px;color:var(--soft);grid-column:1}#rows i{font-style:normal;font-weight:600;grid-column:2;grid-row:1}#rows .seen{color:var(--red)}
 footer{font-size:14px;color:var(--soft);margin-top:20px;max-width:70ch}
 </style>
-<section class="wrap list"><h2>Όλα τα μέρη</h2>
+<section class="wrap list" id="lst"><h2>Όλα τα μέρη</h2>
 <div class="find"><input id="q" type="search" placeholder="Αναζήτηση μέρους" aria-label="Αναζήτηση μέρους">
 <select id="reg" aria-label="Νομός"><option value="">Όλη η Κρήτη</option><option>Χανιά</option><option>Ρέθυμνο</option><option>Ηράκλειο</option><option>Λασίθι</option></select>
 <select id="kind" aria-label="Είδος"><option value="">Κάθε είδος</option><option>Δικό μου μέρος</option></select></div>
 <ul id="rows"></ul>
-<footer>Οι αποστάσεις και η διακεκομμένη γραμμή είναι σε ευθεία, όχι πάνω στον δρόμο. Για οδήγηση άνοιξε το Google Maps, που παίρνει έως 4 στάσεις τη φορά. Οι θέσεις είναι κατά προσέγγιση, όχι για πλοήγηση σε μονοπάτια ή θάλασσα. Ωράρια και πρόσβαση αλλάζουν: έλεγξέ τα πριν πας. Θέσεις: Pleiades (CC BY) και GeoNames (CC BY), ακτογραμμή: Natural Earth.</footer></section>
+<footer>Οι αποστάσεις και η διακεκομμένη γραμμή είναι σε ευθεία, όχι πάνω στον δρόμο. Για οδήγηση άνοιξε το Google Maps, που παίρνει έως 4 στάσεις τη φορά. Οι θέσεις είναι κατά προσέγγιση, όχι για πλοήγηση σε μονοπάτια ή θάλασσα. Ωράρια και πρόσβαση αλλάζουν: έλεγξέ τα πριν πας. Θέσεις: Pleiades (CC BY) και GeoNames (CC BY), ακτογραμμή: Natural Earth. Η αφήγηση είναι ηχογραφημένη με συνθετική φωνή (Supertonic 3).</footer></section>
 <script>
 {
 const COAST=[[[24.129,34.854],[24.122,34.846],[24.122,34.836],[24.126,34.827],[24.136,34.822],[24.136,34.816],[24.108,34.817],[24.086,34.826],[24.046,34.849],[24.046,34.854],[24.057,34.856],[24.068,34.858],[24.075,34.863],[24.079,34.87],[24.093,34.87],[24.104,34.868],[24.129,34.863],[24.129,34.854]],[[26.322,35.315],[26.311,35.297],[26.296,35.285],[26.282,35.275],[26.268,35.26],[26.286,35.209],[26.3,35.185],[26.322,35.197],[26.311,35.182],[26.296,35.167],[26.286,35.15],[26.293,35.136],[26.286,35.118],[26.278,35.099],[26.268,35.084],[26.257,35.072],[26.25,35.064],[26.242,35.039],[26.235,35.033],[26.224,35.032],[26.214,35.028],[26.206,35.023],[26.149,35.003],[26.134,35],[26.106,35],[26.102,35.001],[26.088,35.015],[26.08,35.02],[26.059,35.023],[26.037,35.022],[26.019,35.022],[26.001,35.03],[25.994,35.037],[25.983,35.039],[25.976,35.037],[25.969,35.03],[25.962,35.028],[25.926,35.033],[25.882,35.027],[25.807,35.006],[25.602,35.013],[25.537,34.996],[25.522,34.99],[25.504,34.985],[25.414,34.993],[25.346,34.991],[25.328,34.988],[25.303,34.985],[25.296,34.981],[25.281,34.973],[25.224,34.954],[25.209,34.951],[25.152,34.956],[25.13,34.951],[25.123,34.947],[25.116,34.941],[25.108,34.937],[25.098,34.937],[25.09,34.941],[25.087,34.944],[25.076,34.944],[25.058,34.944],[25.044,34.941],[25.018,34.932],[25.004,34.937],[24.982,34.939],[24.738,34.932],[24.738,34.937],[24.752,34.946],[24.756,34.957],[24.752,34.996],[24.756,35.008],[24.759,35.027],[24.759,35.042],[24.756,35.052],[24.748,35.066],[24.741,35.077],[24.734,35.082],[24.73,35.084],[24.723,35.089],[24.72,35.094],[24.709,35.096],[24.619,35.098],[24.594,35.101],[24.579,35.109],[24.576,35.109],[24.565,35.106],[24.554,35.115],[24.532,35.136],[24.518,35.145],[24.5,35.152],[24.482,35.157],[24.464,35.15],[24.403,35.175],[24.403,35.185],[24.403,35.191],[24.295,35.182],[24.219,35.191],[24.212,35.194],[24.208,35.199],[24.205,35.204],[24.205,35.206],[24.198,35.206],[24.19,35.202],[24.187,35.199],[24.183,35.197],[24.111,35.197],[24.093,35.204],[24.086,35.204],[24.079,35.194],[24.075,35.196],[24.05,35.191],[24.032,35.197],[24.003,35.226],[23.989,35.233],[23.902,35.231],[23.859,35.236],[23.827,35.253],[23.82,35.248],[23.812,35.245],[23.805,35.245],[23.798,35.246],[23.784,35.234],[23.712,35.236],[23.683,35.226],[23.668,35.238],[23.611,35.234],[23.586,35.239],[23.582,35.245],[23.586,35.255],[23.582,35.26],[23.571,35.263],[23.56,35.265],[23.553,35.266],[23.546,35.273],[23.539,35.282],[23.532,35.288],[23.517,35.294],[23.524,35.3],[23.521,35.302],[23.517,35.304],[23.517,35.307],[23.532,35.314],[23.539,35.315],[23.546,35.315],[23.546,35.319],[23.546,35.321],[23.55,35.322],[23.553,35.322],[23.546,35.329],[23.542,35.336],[23.542,35.346],[23.546,35.356],[23.539,35.375],[23.55,35.397],[23.564,35.418],[23.575,35.435],[23.571,35.44],[23.568,35.447],[23.56,35.452],[23.56,35.459],[23.571,35.484],[23.578,35.493],[23.578,35.501],[23.568,35.506],[23.568,35.513],[23.571,35.518],[23.571,35.52],[23.571,35.523],[23.568,35.528],[23.582,35.552],[23.586,35.564],[23.582,35.576],[23.6,35.603],[23.604,35.613],[23.607,35.592],[23.607,35.552],[23.614,35.535],[23.622,35.525],[23.625,35.521],[23.632,35.521],[23.64,35.52],[23.64,35.515],[23.64,35.511],[23.643,35.506],[23.65,35.503],[23.658,35.501],[23.683,35.5],[23.704,35.503],[23.719,35.513],[23.73,35.53],[23.73,35.554],[23.726,35.574],[23.715,35.592],[23.712,35.608],[23.722,35.618],[23.715,35.635],[23.712,35.648],[23.715,35.662],[23.726,35.675],[23.74,35.687],[23.751,35.687],[23.758,35.68],[23.78,35.672],[23.78,35.663],[23.769,35.653],[23.769,35.641],[23.78,35.609],[23.776,35.584],[23.78,35.576],[23.798,35.545],[23.816,35.535],[23.902,35.527],[23.928,35.521],[23.946,35.525],[24,35.52],[24.025,35.521],[24.036,35.523],[24.046,35.528],[24.05,35.535],[24.054,35.545],[24.057,35.554],[24.068,35.555],[24.093,35.554],[24.082,35.591],[24.115,35.601],[24.162,35.597],[24.183,35.586],[24.205,35.542],[24.201,35.535],[24.194,35.532],[24.187,35.518],[24.183,35.513],[24.172,35.51],[24.165,35.508],[24.144,35.506],[24.104,35.515],[24.082,35.515],[24.068,35.506],[24.072,35.498],[24.09,35.489],[24.108,35.483],[24.136,35.474],[24.169,35.456],[24.187,35.452],[24.205,35.454],[24.223,35.461],[24.241,35.471],[24.252,35.479],[24.262,35.434],[24.266,35.415],[24.262,35.378],[24.266,35.369],[24.273,35.364],[24.295,35.364],[24.302,35.359],[24.342,35.348],[24.428,35.369],[24.464,35.363],[24.486,35.373],[24.568,35.385],[24.594,35.391],[24.655,35.418],[24.676,35.424],[24.698,35.427],[24.72,35.427],[24.82,35.413],[24.842,35.403],[24.849,35.41],[24.867,35.417],[24.896,35.425],[24.957,35.403],[24.964,35.41],[24.968,35.412],[24.968,35.415],[24.972,35.425],[25.018,35.415],[25.029,35.403],[25.047,35.405],[25.054,35.403],[25.054,35.398],[25.051,35.391],[25.047,35.386],[25.047,35.38],[25.054,35.356],[25.076,35.344],[25.108,35.342],[25.152,35.344],[25.18,35.351],[25.198,35.349],[25.202,35.348],[25.206,35.342],[25.213,35.337],[25.22,35.336],[25.252,35.336],[25.306,35.342],[25.332,35.337],[25.346,35.336],[25.36,35.342],[25.368,35.336],[25.375,35.342],[25.393,35.329],[25.407,35.312],[25.425,35.3],[25.454,35.294],[25.483,35.297],[25.638,35.346],[25.659,35.349],[25.67,35.348],[25.692,35.337],[25.706,35.336],[25.767,35.336],[25.76,35.322],[25.749,35.31],[25.724,35.294],[25.731,35.288],[25.728,35.278],[25.724,35.272],[25.728,35.265],[25.738,35.26],[25.738,35.277],[25.742,35.285],[25.749,35.283],[25.76,35.275],[25.753,35.268],[25.753,35.265],[25.76,35.26],[25.753,35.253],[25.749,35.256],[25.746,35.256],[25.738,35.255],[25.731,35.246],[25.735,35.238],[25.728,35.226],[25.72,35.211],[25.724,35.191],[25.713,35.182],[25.713,35.174],[25.72,35.163],[25.724,35.153],[25.728,35.133],[25.738,35.131],[25.753,35.133],[25.771,35.126],[25.782,35.118],[25.796,35.115],[25.818,35.116],[25.832,35.123],[25.846,35.15],[25.861,35.157],[25.868,35.157],[25.872,35.158],[25.882,35.165],[25.897,35.182],[25.897,35.185],[25.908,35.187],[25.94,35.189],[25.98,35.196],[25.987,35.197],[26.016,35.214],[26.026,35.223],[26.034,35.226],[26.044,35.228],[26.048,35.226],[26.055,35.228],[26.059,35.233],[26.066,35.233],[26.08,35.224],[26.12,35.216],[26.109,35.206],[26.131,35.196],[26.156,35.197],[26.178,35.207],[26.199,35.219],[26.192,35.221],[26.192,35.223],[26.192,35.226],[26.217,35.248],[26.239,35.268],[26.26,35.285],[26.293,35.288],[26.286,35.3],[26.296,35.3],[26.3,35.3],[26.3,35.304],[26.296,35.312],[26.293,35.315],[26.322,35.315]]];
@@ -162,13 +172,14 @@ const P=`Κνωσός|Ηράκλειο|Αρχαιολογικός χώρος|35.
 // χωριά και πόλεις που αναφέρονται μόνο με το όνομά τους: όνομα, πλάτος, μήκος
 const V0={'Χανιά':'Γεράνι,35.5172,23.8782;Βρύσες,35.3758,24.2011;Σούδα,35.4872,24.0734;Μουρνιές,35.4823,24.0125;Κολυμπάρι,35.5412,23.7799;Καλύβες,35.4505,24.1751;Γαλατάς,35.4986,23.9634;Αγία Μαρίνα,35.5178,23.9267;Γεωργιούπολη,35.3623,24.2601;Σούγια,35.2500,23.8120;Κάντανος,35.3303,23.7383','Ρέθυμνο':'Ζωνιανά,35.2950,24.8294;Πέραμα,35.3703,24.7035;Πάνορμο,35.4181,24.6909;Ατσιπόπουλο,35.3525,24.4338','Ηράκλειο':'Ζαρός,35.1303,24.9041;Γέργερη,35.1328,24.9496;Τυμπάκι,35.0729,24.7685;Θραψανό,35.1880,25.2809;Σταλίδα,35.2926,25.4329;Σκαλάνι,35.2826,25.1868;Προφήτης Ηλίας,35.2056,25.0998;Πύργος,35.0061,25.1519;Μοχός,35.2634,25.4230;Μοίρες,35.0514,24.8733;Μάλια,35.2837,25.4626;Κρουσώνας,35.2306,24.9829;Κοκκίνη Χάνι,35.3283,25.2581;Καστέλλι Πεδιάδας,35.2090,25.3377;Γούρνες,35.3263,25.2774;Γάζι,35.3253,25.0669;Κάτω Γούβες,35.3293,25.3135;Άγιοι Δέκα,35.0605,24.9610;Αγία Βαρβάρα,35.1371,25.0013;Ασήμι,35.0432,25.0928;Αρκαλοχώρι,35.1463,25.2654;Λέντας,34.9339,24.9260','Λασίθι':'Σίσι,35.3077,25.5202;Μίλατος,35.3174,25.5787;Νεάπολη,35.2563,25.6042;Παλαίκαστρο,35.1979,26.2543;Παχειά Άμμος,35.1095,25.8060;Κεντρί,35.0326,25.7528;Γρα Λυγιά,35.0147,25.6913;Μύρτος,35.0073,25.5860'};
 for(const reg in V0)for(const v of V0[reg].split(';')){const[n,la,lo]=v.split(',');P.push({i:P.length,n,reg,kind:'Χωριό',la:+la,lo:+lo,r:.9,text:'',facts:[],min:1})}
+P.forEach((p,k)=>p.k=k);
 const esc=t=>t.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const brief=p=>p.text.split(/\. (?=[Α-ΩΆΈΉΊΌΎΏ«])/)[0].replace(/\.?$/,p.text?'.':'');
 
 const $=id=>document.getElementById(id),K=Math.cos(35.2*Math.PI/180);
 const framed=self!==top||!!window.claude; // μέσα στο Claude δεν επιτρέπεται η τοποθεσία
 let pos=null,src='',sel=null,watch=null,riding=0,first=true,acc=0,full=false;
-let route=[{p:null},{p:null},{p:null}],trail=[],gone=0,pick=null,editing=null,slot=-1;const moving=()=>watch!=null||!!riding;
+let route=[{p:null},{p:null},{p:null}],trail=[],gone=0,heard=[],started=false,pick=null,editing=null,slot=-1;const moving=()=>watch!=null||!!riding;
 const told=new Set();let seen={};try{seen=JSON.parse(localStorage.getItem('crete-seen'))||{}}catch{}
 const km=(a,b)=>{const t=Math.PI/180,x=Math.sin((b.la-a.la)*t/2)**2+Math.cos(a.la*t)*Math.cos(b.la*t)*Math.sin((b.lo-a.lo)*t/2)**2;return 12742*Math.asin(Math.sqrt(x))};
 const dist=d=>d<1?Math.max(10,Math.round(d*100)*10)+' μ.':d.toLocaleString('el',{maximumFractionDigits:d<10?1:0})+' χλμ';
@@ -217,22 +228,33 @@ map.onpointerup=e=>{if(!pt.delete(e.pointerId)||moved>6||pt.size)return;const b=
  const o=c.d<20?c.p:{la:35.2-(V.y+(y-H/2)/V.s),lo:24.9+(V.x+(x-W/2)/V.s)/K};
  acc=0;told.clear();setPos(o.la,o.lo,'tap');};
 
-/* Φωνή */
-let tts=null,speaking=false,job=0;const syn=window.speechSynthesis;
-window.claude?.use?.('tts').then(t=>{tts=t;voice()}).catch(()=>{});
-const greek=()=>syn?.getVoices().find(v=>/^el/i.test(v.lang));
+/* Φωνή: έτοιμες ηχογραφήσεις. Κάθε κλιπ είναι ένα κομμάτι (αρχή, μήκος σε bytes) μέσα στο αρχείο mp3 */
+const CLIPS={"n0":["c",0,5796],"b0":["c",5796,19404],"r0":["r",0,117432],"n1":["c",25200,5796],"b1":["c",30996,27972],"r1":["r",117432,102816],"n2":["c",58968,9072],"b2":["c",68040,46116],"r2":["r",220248,69300],"n3":["c",114156,6300],"b3":["c",120456,19404],"r3":["r",289548,112896],"n4":["c",139860,10836],"b4":["c",150696,14616],"r4":["r",402444,77868],"n5":["c",165312,5796],"b5":["c",171108,30240],"r5":["r",480312,71820],"n6":["c",201348,6048],"b6":["c",207396,14112],"r6":["r",552132,144648],"n7":["c",221508,13608],"b7":["c",235116,26712],"r7":["r",696780,73836],"n8":["c",261828,5292],"b8":["c",267120,30240],"r8":["r",770616,72072],"n9":["c",297360,6048],"b9":["c",303408,42084],"r9":["r",842688,70812],"n10":["c",345492,5544],"b10":["c",351036,43344],"r10":["r",913500,100548],"n11":["c",394380,5796],"b11":["c",400176,42084],"r11":["r",1014048,66528],"n12":["c",442260,7056],"b12":["c",449316,37044],"r12":["r",1080576,63756],"n13":["c",486360,5040],"b13":["c",491400,47124],"r13":["r",1144332,90216],"n14":["c",538524,9324],"b14":["c",547848,39060],"r14":["r",1234548,119196],"n15":["c",586908,5796],"b15":["c",592704,50148],"r15":["r",1353744,38052],"n16":["c",642852,8316],"b16":["c",651168,48888],"r16":["r",1391796,51408],"n17":["c",700056,7056],"b17":["c",707112,26208],"r17":["r",1443204,93240],"n18":["c",733320,7308],"b18":["c",740628,19404],"r18":["r",1536444,112896],"n19":["c",760032,13104],"b19":["c",773136,40320],"r19":["r",1649340,98280],"n20":["c",813456,7056],"b20":["c",820512,28728],"r20":["r",1747620,70812],"n21":["c",849240,5544],"b21":["c",854784,35532],"r21":["r",1818432,51408],"n22":["c",890316,7812],"b22":["c",898128,33768],"r22":["r",1869840,103320],"n23":["c",931896,8064],"b23":["c",939960,18396],"r23":["r",1973160,111384],"n24":["c",958356,6552],"b24":["c",964908,33264],"r24":["r",2084544,52416],"n25":["c",998172,5796],"b25":["c",1003968,25704],"r25":["r",2136960,72576],"n26":["c",1029672,6552],"b26":["c",1036224,42840],"r26":["r",2209536,52668],"n27":["c",1079064,5796],"b27":["c",1084860,68292],"r27":["r",2262204,68544],"n28":["c",1153152,5544],"b28":["c",1158696,23688],"r28":["r",2330748,71568],"n29":["c",1182384,11844],"b29":["c",1194228,21924],"r29":["r",2402316,96012],"n30":["c",1216152,7560],"b30":["c",1223712,39312],"r30":["r",2498328,33264],"n31":["c",1263024,6048],"b31":["c",1269072,45108],"r31":["r",2531592,56448],"n32":["c",1314180,6552],"b32":["c",1320732,32004],"r32":["r",2588040,71568],"n33":["c",1352736,8820],"b33":["c",1361556,26964],"r33":["r",2659608,96012],"n34":["c",1388520,8568],"b34":["c",1397088,14112],"r34":["r",2755620,120204],"n35":["c",1411200,8568],"b35":["c",1419768,24948],"r35":["r",2875824,73332],"n36":["c",1444716,5544],"b36":["c",1450260,38052],"r36":["r",2949156,101052],"n37":["c",1488312,5796],"b37":["c",1494108,24444],"r37":["r",3050208,83412],"n38":["c",1518552,5544],"b38":["c",1524096,25452],"r38":["r",3133620,52416],"n39":["c",1549548,7308],"b39":["c",1556856,43596],"r39":["r",3186036,46368],"n40":["c",1600452,7560],"b40":["c",1608012,22176],"r40":["r",3232404,67032],"n41":["c",1630188,6300],"b41":["c",1636488,44856],"r41":["r",3299436,60732],"n42":["c",1681344,6552],"b42":["c",1687896,32508],"r42":["r",3360168,63252],"n43":["c",1720404,7056],"b43":["c",1727460,43344],"r43":["r",3423420,69552],"n44":["c",1770804,8820],"b44":["c",1779624,33264],"r44":["r",3492972,76608],"n45":["c",1812888,9324],"b45":["c",1822212,36288],"r45":["r",3569580,95508],"n46":["c",1858500,9072],"b46":["c",1867572,20412],"r46":["r",3665088,70056],"n47":["c",1887984,6552],"b47":["c",1894536,49896],"r47":["r",3735144,102312],"n48":["c",1944432,5544],"b48":["c",1949976,21672],"r48":["r",3837456,48132],"n49":["c",1971648,5796],"b49":["c",1977444,33516],"r49":["r",3885588,52920],"n50":["c",2010960,5040],"b50":["c",2016000,51912],"r50":["r",3938508,35532],"n51":["c",2067912,5796],"b51":["c",2073708,59220],"r51":["r",3974040,67536],"n52":["c",2132928,5796],"b52":["c",2138724,30996],"r52":["r",4041576,54684],"n53":["c",2169720,8316],"b53":["c",2178036,25704],"r53":["r",4096260,71568],"n54":["c",2203740,9576],"b54":["c",2213316,65268],"r54":["r",4167828,46368],"n55":["c",2278584,7056],"b55":["c",2285640,40320],"r55":["r",4214196,76608],"n56":["c",2325960,10080],"b56":["c",2336040,36036],"r56":["r",4290804,55944],"n57":["c",2372076,5544],"b57":["c",2377620,18648],"r57":["r",4346748,88704],"n58":["c",2396268,6552],"b58":["c",2402820,40572],"r58":["r",4435452,71568],"n59":["c",2443392,5040],"b59":["c",2448432,27468],"r59":["r",4507020,91224],"n60":["c",2475900,8820],"b60":["c",2484720,32004],"r60":["r",4598244,71820],"n61":["c",2516724,6300],"n62":["c",2523024,6300],"n63":["c",2529324,5544],"n64":["c",2534868,6048],"n65":["c",2540916,6048],"n66":["c",2546964,6300],"n67":["c",2553264,6300],"n68":["c",2559564,7308],"n69":["c",2566872,7812],"n70":["c",2574684,5544],"n71":["c",2580228,5796],"n72":["c",2586024,6804],"n73":["c",2592828,5796],"n74":["c",2598624,5796],"n75":["c",2604420,7056],"n76":["c",2611476,6552],"n77":["c",2618028,6300],"n78":["c",2624328,5796],"n79":["c",2630124,6552],"n80":["c",2636676,6048],"n81":["c",2642724,6300],"n82":["c",2649024,8568],"n83":["c",2657592,6048],"n84":["c",2663640,6048],"n85":["c",2669688,5544],"n86":["c",2675232,5292],"n87":["c",2680524,6804],"n88":["c",2687328,7308],"n89":["c",2694636,9324],"n90":["c",2703960,6552],"n91":["c",2710512,5544],"n92":["c",2716056,7560],"n93":["c",2723616,6552],"n94":["c",2730168,8316],"n95":["c",2738484,5544],"n96":["c",2744028,6804],"n97":["c",2750832,5796],"n98":["c",2756628,5292],"n99":["c",2761920,6048],"n100":["c",2767968,6300],"n101":["c",2774268,6552],"n102":["c",2780820,7812],"n103":["c",2788632,5040],"n104":["c",2793672,6300],"n105":["c",2799972,6048],"s1":["c",2806020,12348],"s2":["c",2818368,12852],"s3":["c",2831220,12348],"s4":["c",2843568,12600],"s5":["c",2856168,13356],"s6":["c",2869524,11340],"s7":["c",2880864,12096],"s8":["c",2892960,12096],"s9":["c",2905056,12096],"s10":["c",2917152,13356],"next":["c",2930508,8316],"end":["c",2938824,11592]},FILES={c:'voice/short-v1.mp3',r:'voice/more-v1.mp3'},packs={},urls={};
+const pack1=f=>packs[f]??=fetch(FILES[f]).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(e=>{delete packs[f];throw e});
+const clip=async k=>{const[f,a,n]=CLIPS[k];return urls[k]??=URL.createObjectURL(new Blob([(await pack1(f)).slice(a,a+n)],{type:'audio/mpeg'}))};
+const player=new Audio();let tts=null,speaking=false,job=0,stopNow=()=>{},unlocked=false;const syn=window.speechSynthesis;
+window.claude?.use?.('tts').then(t=>{tts=t}).catch(()=>{});
+// σιωπή 0,1 δευτ. μέσα στο πάτημα, για να επιτρέπει το κινητό τον ήχο αργότερα
+const SIL=(()=>{const n=800,b=new Uint8Array(44+n).fill(128),d=new DataView(b.buffer),t=(o,x)=>[...x].forEach((c,i)=>b[o+i]=c.charCodeAt());t(0,'RIFF');d.setUint32(4,36+n,true);t(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,8000,true);d.setUint32(28,8000,true);d.setUint16(32,1,true);d.setUint16(34,8,true);t(36,'data');d.setUint32(40,n,true);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))})();
+const unlock=()=>{if(unlocked)return;unlocked=true;player.src=SIL;player.play().catch(()=>{unlocked=false});try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;syn.speak(u)}catch{}};
+// για δικά σου ονόματα που δεν έχουν ηχογράφηση: αντρική φωνή της συσκευής, αν υπάρχει
+const greek=()=>{const v=(syn?.getVoices()||[]).filter(v=>/^el/i.test(v.lang));return v.find(v=>/nestor|νέστορ|nikos|stefanos|male/i.test(v.name)&&!/female/i.test(v.name))||v[0]};
 const talk=s=>s.replace(/π\.Χ\./g,'προ Χριστού').replace(/μ\.Χ\./g,'μετά Χριστόν').replace(/[«»]/g,'');
 const voice=()=>{$('say').textContent=speaking?'Σταμάτα':'Άκουσέ το'};
-const hush=()=>{job++;tts?.stop();syn?.cancel();speaking=false;voice()};
-async function say(p,pre='',post='',all=false){hush();const j=job,s=talk((pre+p.n+'. '+(all?p.text:brief(p))+' '+post).trim());speaking=true;voice();
- const end=m=>{if(j!==job)return;speaking=false;voice();if(m)$('note').textContent=m};
- if(tts){try{await tts.speak(s,{language:'el'});end()}catch(e){end(e?.code==='rate_limited'?'Η φωνή θέλει λίγη αναμονή. Δοκίμασε ξανά σε λίγο.':'Η φωνή δεν ξεκίνησε. Πάτησε «Άκουσέ το».')}return}
- if(!syn||!window.SpeechSynthesisUtterance)return end('Αυτός ο browser δεν έχει φωνή. Το κείμενο είναι στην οθόνη.');
- const v=greek();if(syn.getVoices().length&&!v)return end('Η συσκευή δεν έχει ελληνική φωνή. Πρόσθεσέ τη στις ρυθμίσεις εκφώνησης κειμένου του κινητού.');
- // μία πρόταση τη φορά, γιατί μερικοί browser κόβουν τα μεγάλα κείμενα
- const parts=s.match(/[^.:;]+[.:;]*\s*/g)||[s];parts.forEach((x,i)=>{const u=new SpeechSynthesisUtterance(x);u.lang='el-GR';if(v)u.voice=v;u.rate=.95;if(i===parts.length-1)u.onend=()=>end();u.onerror=e=>end(/cancel|interrupt/.test(e.error)?'':'Η φωνή δεν ξεκίνησε. Πάτησε «Άκουσέ το».');syn.speak(u)})}
-$('say').onclick=()=>speaking?hush():sel&&say(sel,'','',full);
-$('auto').onchange=e=>{if(!e.target.checked)hush()};
+const hush=()=>{job++;player.pause();tts?.stop();syn?.cancel();stopNow();speaking=false;voice()};
+const play=u=>new Promise((ok,no)=>{stopNow=ok;player.onended=ok;player.onerror=()=>no(0);player.src=u;player.play().catch(no)});
+const device=t=>new Promise(async(ok,no)=>{stopNow=ok;if(tts)return tts.speak(talk(t),{language:'el'}).then(ok,no);
+ const v=greek();if(!syn||!v&&syn.getVoices().length)return no(0);const u=new SpeechSynthesisUtterance(talk(t));u.lang='el-GR';if(v)u.voice=v;u.pitch=.8;u.rate=.95;u.onend=ok;u.onerror=no;syn.speak(u)});
+// stop: αριθμός στάσης στην άφιξη, nx: επόμενο μέρος ή null στο τέλος
+async function say(p,{stop=0,nx,all=false}={}){hush();const j=job;speaking=true;voice();
+ const q=[];const name=x=>q.push(x.own?[null,x.n+'.']:['n'+x.k,x.n+'.']);
+ if(stop)q.push(['s'+stop,`Έφτασες στη${stop===2||stop===10?'':'ν'} ${ord(stop-1)} στάση.`]);name(p);if(p.text)q.push(['b'+p.k,brief(p)]);if(all&&CLIPS['r'+p.k])q.push(['r'+p.k,p.text.slice(brief(p).length)]);
+ if(nx){q.push(['next','Επόμενη στάση.']);name(nx)}else if(nx===null)q.push(['end','Η διαδρομή ολοκληρώθηκε.']);
+ let bad=0;for(const[k,t]of q){if(j!==job)return;try{let u=null;if(k)try{u=await clip(k)}catch{}if(j!==job)return;u?await play(u):await device(t)}catch(e){if(e?.name==='NotAllowedError'){bad=2;break}bad=1}}
+ if(j!==job)return;speaking=false;voice();
+ if(bad)$('note').textContent=bad===2?'Ο browser μπλόκαρε τον ήχο. Πάτησε «Άκουσέ το» μία φορά.':'Κάποιο όνομα δεν ακούστηκε: δεν υπάρχει σύνδεση ή ελληνική φωνή στη συσκευή.'}
+$('say').onclick=()=>{unlock();speaking?hush():sel&&say(sel,{all:full})};
+$('auto').onchange=e=>{if(!e.target.checked)hush();if(moving())script()};
 
 /* Θέση και αναγνώριση */
 function show(p){if(p!==sel){if(speaking)hush();full=false;$('del').dataset.sure='';$('del').textContent='Διαγραφή'}sel=p;const d=pos?km(pos,p):null,h=pos&&here()===p;
@@ -243,11 +265,12 @@ function show(p){if(p!==sel){if(speaking)hush();full=false;$('del').dataset.sure
 let last;
 function setPos(la,lo,from){const jump=src!==from;pos={la,lo};src=from;const h=here(),n=near();
  const arrived=moving()?advance():null;
+ if(arrived)log(arrived.p,route.indexOf(arrived)+1);else if(h&&moving()&&nextStop()?.p!==h)log(h);
  if(arrived){show(arrived.p);told.add(arrived.p.i);look(from==='gps'?pos:arrived.p,5);mark(arrived.p);
-  if($('auto').checked){const nx=nextStop();say(arrived.p,`Έφτασες στην ${ord(route.indexOf(arrived))} στάση. `,nx?`Επόμενη στάση: ${nx.p.n}.`:'Η διαδρομή ολοκληρώθηκε.')}
+  if($('auto').checked){const nx=nextStop();say(arrived.p,{stop:route.indexOf(arrived)+1,nx:nx?nx.p:null})}
   if(!nextStop())finish()}
  else if(h){if(h!==last||jump){show(h);if(from!=='ride')look(from==='gps'?pos:h,from==='tap'?1:5);if(from==='gps')mark(h);
-   if(!first&&$('auto').checked&&!told.has(h.i)){told.add(h.i);say(h)}}else show(sel||h)}
+   if(!first&&$('auto').checked&&!told.has(h.i)&&!(moving()&&nextStop()?.p===h)){told.add(h.i);say(h)}}else show(sel||h)}
  else if(moving()&&nextStop())show(sel||nextStop().p);
  else if(n[0].d>45)show(sel||P[0]);
  else show(last!==null||jump?n[0].p:sel);
@@ -259,8 +282,8 @@ const mark=p=>{if(src!=='gps')return;seen[p.n]=1;try{localStorage.setItem('crete
 /* Διαδρομή */
 const ord=i=>i+1+'η',nextStop=()=>route.find(q=>q.p&&!q.done);
 const save=()=>{if(!framed)try{localStorage.setItem('crete-route',JSON.stringify(pack()))}catch{}};
-const pack=()=>({r:route.map(q=>[q.p?.n||'',q.done?1:0]),trail,gone});
-const unpack=d=>{if(!d?.r)return;route=d.r.map(([n,k])=>({p:P.find(p=>p.n===n)||null,done:!!k}));trail=d.trail||[];gone=d.gone||0};
+const pack=()=>({r:route.map(q=>[q.p?.n||'',q.done?1:0]),trail,gone,heard});
+const unpack=d=>{if(!d?.r)return;route=d.r.map(([n,k])=>({p:P.find(p=>p.n===n)||null,done:!!k}));trail=d.trail||[];gone=d.gone||0;heard=Array.isArray(d.heard)?d.heard:[];started=heard.length>0};
 function advance(){
  const l=trail[trail.length-1],d=l?km(l,pos):0;
  // αγνοεί το τρέμουλο του GPS και τις πολύ ανακριβείς θέσεις
@@ -277,10 +300,10 @@ function panel(){const OPT=opts(),on=moving(),S=route.filter(q=>q.p),done=S.filt
  $('add').hidden=$('clear').hidden=on;$('skip').hidden=!on||!q;$('add').disabled=route.length>=10;
  const L=S.filter(s=>!s.done).slice(0,4).map(s=>s.p.la+','+s.p.lo);$('gmap').hidden=!L.length;
  if(L.length)$('gmap').href='https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+L.pop()+(L.length?'&waypoints='+encodeURIComponent(L.join('|')):'');
- $('go').textContent=on?'Σταμάτα':S.length?(done&&q?'Συνέχισε τη διαδρομή':done?'Ξανά από την αρχή':'Ξεκίνα τη διαδρομή'):'Ξεκίνα την ξενάγηση';$('go').disabled=framed&&!S.length}
+ $('go').textContent=on?'Σταμάτα':S.length?(done&&q?'Συνέχισε τη διαδρομή':done?'Ξανά από την αρχή':'Ξεκίνα τη διαδρομή'):'Ξεκίνα την ξενάγηση';$('go').disabled=framed&&!S.length;script()}
 const opts=()=>(P.some(p=>p.own)?`<optgroup label="Δικά μου μέρη">${P.filter(p=>p.own).map(p=>`<option value="${p.i}">${esc(p.n)}</option>`).join('')}</optgroup>`:'')+['Χανιά','Ρέθυμνο','Ηράκλειο','Λασίθι'].map(r=>`<optgroup label="${r}">${P.filter(p=>p.reg===r&&!p.own).sort((a,b)=>a.n.localeCompare(b.n,'el')).map(p=>`<option value="${p.i}">${esc(p.n)}</option>`).join('')}</optgroup>`).join('');
 // όταν αλλάζει το σχέδιο, η πρόοδος ξεκινά από την αρχή
-const edited=()=>{route.forEach(q=>q.done=false);trail=[];gone=0;save();panel();fitRoute();if(sel)show(sel)};
+const edited=()=>{route.forEach(q=>q.done=false);trail=[];gone=0;heard=[];started=false;save();panel();fitRoute();if(sel)show(sel)};
 function fitRoute(){const S=route.filter(q=>q.p).map(q=>q.p);if(!S.length)return draw();const a=S.map(p=>X(p.lo)),b=S.map(p=>Y(p.la)),m=Math.min,M=Math.max;V.x=(m(...a)+M(...a))/2;V.y=(m(...b)+M(...b))/2;V.s=m(W/(M(...a)-m(...a)+.12),H/(M(...b)-m(...b)+.12),fit()*6);draw()}
 $('stops').onchange=e=>{const i=+e.target.dataset.i;if(e.target.value==='new'){panel();openOwn(null,i);return}route[i]={p:e.target.value===''?null:P[e.target.value]};edited()};
 $('stops').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.up){const i=+b.dataset.up;[route[i-1],route[i]]=[route[i],route[i-1]]}else{route.splice(+b.dataset.del,1);if(!route.length)route=[{p:null}]}edited()};
@@ -289,12 +312,39 @@ $('clear').onclick=()=>{route=[{p:null},{p:null},{p:null}];edited()};
 $('skip').onclick=()=>{const q=nextStop();if(q){q.done=true;save();if(nextStop())panel();else finish()}};
 $('put').onclick=()=>{const e=route.find(q=>!q.p);if(e)e.p=sel;else if(route.length<10)route.push({p:sel});else return;save();panel();show(sel)};
 $('more').onclick=()=>{full=true;show(sel)};
+/* Καρτέλα: τι θα ακούσεις */
+const recall=()=>{told.clear();for(const h of heard){const p=P.find(p=>p.n===h.n);if(p)told.add(p.i)}};
+function log(p,stop=0){const o=heard.find(h=>h.n===p.n);if(o){if(stop)o.stop=stop;return}
+ heard.push({n:p.n,stop,on:$('auto').checked,t:new Date().toLocaleTimeString('el',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'})});save()}
+// Μέρη κοντά στην ευθεία ανάμεσα στις στάσεις που απομένουν, με τη σειρά που τα συναντάς
+function ahead(){const S=route.filter(q=>q.p&&!q.done),out=new Map(),was=new Set(heard.map(h=>h.n));
+ if(!S.length)return route.some(q=>q.p)||!pos?[]:near().filter(({p,d})=>d<20&&!was.has(p.n)).slice(0,12).map(({p,d})=>({p,at:d,maybe:d>p.r}));
+ let a=pos||S[0].p,run=0;const xy=o=>[o.lo*K*111.2,o.la*111.2];
+ for(const q of S){const b=q.p,A=xy(a),B=xy(b),dx=B[0]-A[0],dy=B[1]-A[1],L=Math.hypot(dx,dy);
+  for(const p of P){if(was.has(p.n)||S.some(s=>s.p===p))continue;const C=xy(p),t=L?Math.max(0,Math.min(1,((C[0]-A[0])*dx+(C[1]-A[1])*dy)/(L*L))):0,d=Math.hypot(A[0]+dx*t-C[0],A[1]+dy*t-C[1]);
+   if(d<=p.r+2.5&&!out.has(p))out.set(p,{p,at:run+L*t,maybe:d>p.r})}
+  run+=L;out.set(b,{p:b,at:run,stop:route.indexOf(q)+1});a=b}
+ return[...out.values()].sort((x,y)=>x.at-y.at)}
+let shown='';
+function script(){const live=started||moving();let h='',n=0;
+ if(live){const N=ahead();n=N.length;
+  const li=(p,name,c,top,go)=>`<li class="${c}"><small>${top}</small><b>${esc(name)}</b>${p?.text?`<p>${brief(p)}</p>`:''}${p&&go?`<button class="alt" data-i="${p.i}">Άκουσέ το</button>`:''}</li>`;
+  h=heard.map(o=>li(P.find(p=>p.n===o.n),o.n,'past'+(o.stop?' stop':''),(o.stop?ord(o.stop-1)+' στάση, ':'')+(o.on?'ακούστηκε ':'πέρασες ')+esc(String(o.t)))).join('')+
+   N.map(o=>li(o.p,o.p.n,o.stop?'stop':'',(o.stop?ord(o.stop-1)+' στάση':o.maybe?'Αν περάσεις κοντά':'Στη διαδρομή')+', σε '+dist(o.at),1)).join('')}
+ $('hint').textContent=!live?'Πάτησε «Ξεκίνα» στην καρτέλα «Διαδρομή» για να δεις εδώ, με τη σειρά, τα μέρη που θα αναφέρει η εφαρμογή.':
+  ($('auto').checked?'':'Η αυτόματη αφήγηση είναι κλειστή, οπότε δεν θα ακουστούν μόνα τους. ')+(n?'Τα μέρη με τη σειρά που θα τα συναντήσεις. Είναι πρόβλεψη με βάση την ευθεία ανάμεσα στις στάσεις: ο δρόμος που θα πάρεις μπορεί να την αλλάξει.':moving()&&!pos?'Ψάχνω τη θέση σου.':heard.length?'Αυτά ανέφερε η εφαρμογή σε αυτή τη διαδρομή.':'Δεν υπάρχει κοντινό μέρος για να αναφέρει.');
+ $('t2').textContent='Τι θα ακούσεις'+(n?` (${n})`:'');if(h!==shown){shown=h;$('script').innerHTML=h}}
+$('script').onclick=e=>{const b=e.target.closest('button');if(b){unlock();say(P[b.dataset.i])}};
+const tab=n=>{for(const i of[1,2]){$('t'+i).setAttribute('aria-selected',i===n);$('t'+i).tabIndex=i===n?0:-1;$('p'+i).hidden=i!==n}$('lst').hidden=n!==1};
+$('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);
+$('tabs').onkeydown=e=>{if(/^Arrow(Left|Right)$/.test(e.key)){const n=$('p1').hidden?1:2;tab(n);$('t'+n).focus()}};
+
 /* Δικά μου μέρη */
 const addOwn=o=>{const near=P.filter(p=>!p.own).sort((a,b)=>km(o,a)-km(o,b))[0],p={i:P.length,n:String(o.n).slice(0,40),reg:near.reg,kind:'Δικό μου μέρος',la:+o.la,lo:+o.lo,r:.3,text:'',facts:[],own:1};P.push(p);return p};
 const mineAll=()=>P.filter(p=>p.own).map(({n,la,lo})=>({n,la,lo}));
 const keep=()=>{try{localStorage.setItem('crete-own',JSON.stringify(mineAll()))}catch{$('note').textContent='Ο browser δεν επιτρέπει αποθήκευση, οπότε το μέρος θα χαθεί όταν κλείσεις τη σελίδα.'}};
 const ownMsg=t=>{$('ownp').textContent=t||(pick?'Η θέση ορίστηκε. Άγγιξε αλλού στον χάρτη για να την αλλάξεις.':'Άγγιξε τον χάρτη στο σημείο που θέλεις.')};
-function openOwn(p,i=-1){editing=p;slot=i;pick=p?{la:p.la,lo:p.lo}:null;$('own').hidden=false;$('ownh').textContent=p?'Αλλαγή δικού μου μέρους':'Νέο δικό μου μέρος';$('ownn').value=p?p.n:'';$('owng').hidden=framed;ownMsg();draw();document.querySelector('.top').scrollIntoView()}
+function openOwn(p,i=-1){tab(1);editing=p;slot=i;pick=p?{la:p.la,lo:p.lo}:null;$('own').hidden=false;$('ownh').textContent=p?'Αλλαγή δικού μου μέρους':'Νέο δικό μου μέρος';$('ownn').value=p?p.n:'';$('owng').hidden=framed;ownMsg();draw();document.querySelector('.top').scrollIntoView()}
 const closeOwn=()=>{$('own').hidden=true;pick=editing=null;slot=-1;draw()};
 $('mine').onclick=()=>openOwn(null);$('ownx').onclick=closeOwn;$('ren').onclick=()=>openOwn(sel);
 $('owng').onclick=()=>{if(!navigator.geolocation||!isSecureContext)return ownMsg('Το GPS θέλει διεύθυνση https. Άγγιξε τον χάρτη.');ownMsg('Ψάχνω τη θέση σου.');
@@ -303,7 +353,7 @@ $('own').onsubmit=e=>{e.preventDefault();const n=$('ownn').value.trim().replace(
  if(!n){ownMsg('Γράψε ένα όνομα.');$('ownn').focus();return}
  if(P.some(p=>p!==editing&&plain(p.n)===plain(n)))return ownMsg('Υπάρχει ήδη μέρος με αυτό το όνομα. Διάλεξε άλλο.');
  if(!pick)return ownMsg('Λείπει η θέση. Άγγιξε τον χάρτη στο σημείο που θέλεις.');
- let p=editing;const i=slot;if(p){Object.assign(p,{n,la:pick.la,lo:pick.lo});p.reg=P.filter(q=>!q.own).sort((a,b)=>km(p,a)-km(p,b))[0].reg}else p=addOwn({n,...pick});
+ let p=editing;const i=slot;if(p){heard.forEach(h=>{if(h.n===p.n)h.n=n});Object.assign(p,{n,la:pick.la,lo:pick.lo});p.reg=P.filter(q=>!q.own).sort((a,b)=>km(p,a)-km(p,b))[0].reg}else p=addOwn({n,...pick});
  keep();$('own').hidden=true;pick=editing=null;slot=-1;
  if(i>=0&&route[i]&&!moving()){route[i]={p};edited()}else{save();panel()}
  $('note').textContent='Αποθηκεύτηκε: '+n;show(p);rows()};
@@ -315,18 +365,18 @@ let lock=null;const wake=async()=>{try{if(watch!=null&&document.visibilityState=
 document.addEventListener('visibilitychange',wake);
 function stopGps(){if(watch==null)return;navigator.geolocation.clearWatch(watch);watch=null;lock?.release?.();lock=null;panel()}
 function startGps(){if(!navigator.geolocation||!isSecureContext){$('note').textContent='Η τοποθεσία δουλεύει μόνο όταν η εφαρμογή ανοίγει από διεύθυνση https. ';return}
- last=undefined;told.clear();first=false;$('status').textContent='Ψάχνω τη θέση σου.';
- try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;syn.speak(u)}catch{} // ξεκλειδώνει τη φωνή στο iPhone
- watch=navigator.geolocation.watchPosition(p=>{acc=p.coords.accuracy;$('note').textContent=`Ακρίβεια GPS: περίπου ${Math.round(acc)} μ. Κράτα την οθόνη ανοιχτή για να συνεχίζει η καταγραφή.`;setPos(p.coords.latitude,p.coords.longitude,'gps')},
+ last=undefined;recall();first=false;$('status').textContent='Ψάχνω τη θέση σου.';
+  watch=navigator.geolocation.watchPosition(p=>{acc=p.coords.accuracy;$('note').textContent=`Ακρίβεια GPS: περίπου ${Math.round(acc)} μ. Κράτα την οθόνη ανοιχτή για να συνεχίζει η καταγραφή.`;setPos(p.coords.latitude,p.coords.longitude,'gps')},
   e=>{$('note').textContent=e.code===1?'Δεν δόθηκε άδεια τοποθεσίας. Επίτρεψέ την για αυτή τη σελίδα στις ρυθμίσεις του browser.':'Δεν βρίσκω σήμα GPS. Δοκίμασε σε ανοιχτό χώρο.';if(e.code===1){stopGps();$('status').textContent='Χωρίς GPS.'}},
   {enableHighAccuracy:true,maximumAge:5000,timeout:30000});wake();panel()}
-$('go').onclick=()=>{if(moving()){stopRide();stopGps();hush();$('status').textContent='Σταμάτησε.';return}
- if(route.some(q=>q.p)&&!nextStop()){route.forEach(q=>q.done=false);trail=[];gone=0}
+$('go').onclick=()=>{unlock();pack1('c').catch(()=>{});if(moving()){stopRide();stopGps();hush();$('status').textContent='Σταμάτησε.';return}
+ if(route.some(q=>q.p)&&!nextStop()){route.forEach(q=>q.done=false);trail=[];gone=0;heard=[]}
+ if(!route.some(q=>q.p))heard=[];started=true;
  framed?startRide():startGps()};
 /* Προσομοίωση κίνησης, μόνο μέσα στο Claude όπου δεν υπάρχει GPS */
 function stopRide(){if(!riding)return;clearInterval(riding);riding=0;panel()}
 function startRide(){const S=route.filter(q=>q.p&&!q.done).map(q=>q.p);if(!S.length)return;
- let a=trail.length&&pos?pos:{la:S[0].la+.03,lo:S[0].lo},k=0,t=0,wait=0;acc=0;first=false;told.clear();last=undefined;
+ let a=trail.length&&pos?pos:{la:S[0].la+.03,lo:S[0].lo},k=0,t=0,wait=0;acc=0;first=false;recall();last=undefined;
  const total=S.reduce((s,p,i)=>s+km(i?S[i-1]:a,p),0),stepKm=Math.max(.35,total/150);V.s=Math.max(V.s,fit()*4);
  riding=setInterval(()=>{if(speaking&&wait++<80)return;wait=0;
   while(k<S.length&&route.some(q=>q.p===S[k]&&q.done))k++;
