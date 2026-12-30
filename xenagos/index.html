@@ -362,6 +362,8 @@ const framed=self!==top||!!window.claude; // μέσα στο Claude δεν επ�
 let pos=null,src='',sel=null,watch=null,riding=0,acc=0;
 /* Οι τρεις ημέρες της εκδρομής: από πού ξεκινά, στάσεις, και με τη σειρά όσα συναντά το λεωφορείο */
 const TRIP={"1": {"title": "Ηράκλειο → Σητεία", "start": "Ηράκλειο", "gen": "το Ηράκλειο", "hello": ["hello", "Καλημέρα σας και χρόνια πολλά! Σήμερα ξεκινάμε την εορταστική μας εκδρομή, με προορισμό τη Σητεία."], "stops": ["Άγιος Γεώργιος Σεληνάρι", "Μονή Κρεμαστών", "Σητεία"], "see": ["Νέα Αλικαρνασσός", "Καρτερός", "Αμνισός", "Κοκκίνη Χάνι", "Γούρνες", "Κάτω Γούβες", "Αποσελέμης", "Χερσόνησος", "Κουτουλουφάρι", "Σταλίδα", "Μάλια", "Ανάκτορο Μαλίων", "Άγιος Γεώργιος Σεληνάρι", "Βραχάσι", "Λατσίδα", "Νεάπολη", "Νικηθιανός", "Λίμνες", "Μονή Κρεμαστών", "Άγιος Νικόλαος", "Αμμουδάρα Αγίου Νικολάου", "Ίστρο", "Γουρνιά", "Παχειά Άμμος", "Καβούσι", "Πλάτανος", "Λάστρος", "Σφάκα", "Τουρλωτή", "Μυρσίνη", "Μέσα Μουλιανά", "Έξω Μουλιανά", "Χαμαίζι", "Σκοπή", "Σητεία"]}, "2": {"title": "Σητεία → Μονή Τοπλού → Παλαίκαστρο → Σητεία", "start": "Σητεία", "gen": "τη Σητεία", "hello": ["hello2", "Χρόνια πολλά, φίλες και φίλοι, και καλή χρονιά! Εύχομαι σε όλους υγεία, αγάπη και όμορφα ταξίδια. Σήμερα, πρώτη ημέρα του χρόνου, ξεκινάμε για ένα από τα αρχαιότερα και ιστορικότερα μοναστήρια της Κρήτης, τη Μονή Τοπλού. Μετά θα πιούμε τον καφέ μας στο Παλαίκαστρο, και θα επιστρέψουμε στη Σητεία, για το Πρωτοχρονιάτικο γεύμα μας."], "stops": ["Μονή Τοπλού", "Παλαίκαστρο", "Σητεία"], "see": ["Αγία Φωτιά Σητείας", "Μονή Τοπλού", "Βάι", "Παλαίκαστρο", "Σητεία"]}, "3": {"title": "Σητεία → Μονή Καψά → Ιεράπετρα → Ηράκλειο", "start": "Σητεία", "gen": "τη Σητεία", "hello": ["hello3", "Καλημέρα σας, φίλες και φίλοι, και χρόνια πολλά! Αφήνουμε σήμερα την όμορφη Σητεία, και ξεκινάμε για μια μοναδική εκδρομή. Θα περάσουμε από την άλλη πλευρά του νησιού, στο Λιβυκό πέλαγος. Πρώτα θα προσκυνήσουμε στην ιστορική Μονή Καψά. Το μεσημέρι θα φάμε στην Ιεράπετρα, θα πιούμε τον καφέ μας στον Άγιο Νικόλαο, και το βράδυ θα είμαστε στο Ηράκλειο. Μια μικρή υπενθύμιση: ρίξτε μια ματιά, μήπως ξεχάσατε κάτι στο δωμάτιο."], "stops": ["Μονή Καψά", "Ιεράπετρα", "Άγιος Νικόλαος", "Ηράκλειο"], "see": ["Πισκοκέφαλο", "Πραισός", "Λιθίνες", "Μονή Καψά", "Μακρύς Γιαλός", "Κουτσουράς", "Ιεράπετρα", "Φαράγγι Χα", "Άγιος Νικόλαος", "Ηράκλειο"]}},by=n=>P.find(p=>p.n===n);
+// εμβέλεια σε χλμ ανά ημέρα, μετρημένη πάνω στον πραγματικό δρόμο (εθνική και παρακάμψεις): η αφήγηση ξεκινά περίπου 1 χλμ πριν
+const REACH={"1": {"Νέα Αλικαρνασσός": 1.7, "Καρτερός": 1.5, "Αμνισός": 1.2, "Κοκκίνη Χάνι": 1.0, "Γούρνες": 1.2, "Κάτω Γούβες": 1.8, "Αποσελέμης": 1.7, "Χερσόνησος": 2.5, "Κουτουλουφάρι": 1.3, "Σταλίδα": 1.9, "Μάλια": 1.3, "Ανάκτορο Μαλίων": 1.7, "Άγιος Γεώργιος Σεληνάρι": 1.2, "Βραχάσι": 1.2, "Λατσίδα": 1.4, "Νεάπολη": 1.3, "Νικηθιανός": 1.7, "Λίμνες": 1.7, "Μονή Κρεμαστών": 0.9, "Άγιος Νικόλαος": 2.0, "Αμμουδάρα Αγίου Νικολάου": 1.4, "Ίστρο": 1.1, "Γουρνιά": 0.8, "Παχειά Άμμος": 0.9, "Καβούσι": 1.1, "Πλάτανος": 1.2, "Λάστρος": 0.8, "Σφάκα": 0.9, "Τουρλωτή": 0.9, "Μυρσίνη": 1.6, "Μέσα Μουλιανά": 1.2, "Έξω Μουλιανά": 1.1, "Χαμαίζι": 2.4, "Σκοπή": 1.4}, "2": {"Αγία Φωτιά Σητείας": 1.4, "Βάι": 1.0, "Παλαίκαστρο": 1.1}, "3": {"Πισκοκέφαλο": 1.3, "Πραισός": 2.3, "Λιθίνες": 1.2, "Μακρύς Γιαλός": 1.2, "Κουτσουράς": 1.1, "Φαράγγι Χα": 1.3}};
 let day=0,live=false;
 let route=[{p:null},{p:null},{p:null}],trail=[],gone=0,heard=[],pick=null,editing=null,slot=-1;const moving=()=>watch!=null||!!riding;
 const told=new Set();
@@ -505,11 +507,13 @@ function show(p){if(p!==sel&&speaking&&!moving())hush();sel=p;$('card').hidden=!
  voice();draw()}
 // είναι το λεωφορείο πάνω στη διαδρομή της ημέρας, ή ακόμη μακριά από την αφετηρία;
 function begun(){if(!pos)return false;if(!day||heard.length||route.some(q=>q.done))return true;const a=by(TRIP[day].start),b=nextStop()?.p;return!b||km(pos,a)<4||km(pos,a)+km(pos,b)<km(a,b)*1.25+2}
+// όσα μέρη είναι σε εμβέλεια και δεν έχουν ειπωθεί, με τη σειρά της διαδρομής
+const due=()=>{const L=P.filter(p=>!told.has(p.i)&&km(pos,p)<=p.r&&nextStop()?.p!==p&&!muted(p));return day?L.filter(aud).sort((a,b)=>TRIP[day].see.indexOf(a.n)-TRIP[day].see.indexOf(b.n))[0]:L.sort((a,b)=>aud(b)-aud(a)||a.r-b.r)[0]};
 let last;
 function setPos(la,lo,from){const fresh=!pos||src!==from;pos={la,lo};src=from;if(!live)return draw();
- const arrived=moving()?advance():null,h=here();
+ const arrived=moving()?advance():null,h=!arrived&&moving()&&due()||here();
  if(arrived){told.add(arrived.p.i);log(arrived.p,route.indexOf(arrived)+1);show(arrived.p);tell(backTo(arrived.p)?[nm(arrived.p)]:about(arrived.p),'stop')}
- else if(h&&moving()&&nextStop()?.p!==h&&!told.has(h.i)){told.add(h.i);log(h);show(h);tell(about(h),'pass')}
+ else if(h&&moving()&&nextStop()?.p!==h&&!told.has(h.i)&&!muted(h)){told.add(h.i);log(h);show(h);tell(about(h),'pass')}
  else show(sel);
  if(begun()&&(fresh||h!==last))look(pos,6);
  last=h;const q=nextStop();
@@ -563,7 +567,8 @@ const backTo=p=>day===2&&p.n==='Σητεία'?'Επιστροφή στη Σητ�
 const muted=p=>!!day&&(!TRIP[day].see.includes(p.n)||!!backTo(p));
 let dayOn=0;
 function applyDay(){const d=day;if(d===dayOn)return;for(const p of P)if(p.was){Object.assign(p,p.was);delete p.was}
- dayOn=d;for(const n in ONLY[d]||{}){const p=by(n),[k,text,la,lo,r]=ONLY[d][n];p.was={k:p.k,text:p.text,g:p.g,rec:p.rec,la:p.la,lo:p.lo,r:p.r};Object.assign(p,{k,text,g:'',rec:1},la?{la,lo,r}:{})}}
+ dayOn=d;for(const n in ONLY[d]||{}){const p=by(n),[k,text,la,lo,r]=ONLY[d][n];p.was={k:p.k,text:p.text,g:p.g,rec:p.rec,la:p.la,lo:p.lo,r:p.r};Object.assign(p,{k,text,g:'',rec:1},la?{la,lo,r}:{})}
+ for(const n in REACH[d]||{}){const p=by(n);p.was??={k:p.k,text:p.text,g:p.g,rec:p.rec,la:p.la,lo:p.lo,r:p.r};p.r=REACH[d][n]}}
 const recall=()=>{told.clear();for(const h of heard){const p=P.find(p=>p.n===h.n);if(p)told.add(p.i)}};
 function log(p,stop=0){const o=heard.find(h=>h.n===p.n);if(o){if(stop)o.stop=stop;return}
  heard.push({n:p.n,stop,on:aud(p),t:new Date().toLocaleTimeString('el',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'})});save()}
