@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="el"><head><meta charset="utf-8">
 <title>Ξεναγός Κρήτης</title>
-<meta name="claude:search" content="Εφαρμογή-ξεναγός για την Κρήτη. Crete audio tour guide app: plan a route with numbered stops, track your progress on a map of the island, add places with your own names, paste a tour web address to load the stops of today, read in a text tab which places will be mentioned, and hear them in a recorded Greek male voice. Blue sea map with sand-coloured island, place card, and a searchable list of sights sorted by distance.">
+<meta name="claude:search" content="Εφαρμογή-ξεναγός για την Κρήτη. Crete audio tour guide app: plan a route with numbered stops, track your progress on a map of the island, add places with your own names, paste a tour web address to load the stops of today, read in a text tab which places will be mentioned, and hear them in a recorded Greek male voice. Blue sea map with sand-coloured island, place card, three ready day tours, each with one start button.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600;800&display=swap">
 <style>
@@ -20,7 +20,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer;min-height:
 .top header{padding-block:16px 6px}
 h1{font-size:clamp(28px,6vw,40px)}
 #status{font-size:15px;min-height:24px}
-#mapbox{position:relative;height:clamp(230px,40vh,400px)}
+#mapbox{position:relative;height:clamp(200px,32vh,360px)}
 #map{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
 #map text{font:600 13px Commissioner,sans-serif;fill:#fff;paint-order:stroke;stroke:var(--sea);stroke-width:4px;stroke-linejoin:round;pointer-events:none}
 .zoom{position:absolute;right:12px;bottom:12px;display:flex;gap:6px}
@@ -28,9 +28,9 @@ h1{font-size:clamp(28px,6vw,40px)}
 .zoom svg{display:block;margin:auto}
 </style>
 <section class="top">
-<header class="wrap"><h1>Ξεναγός Κρήτης</h1><p id="status" role="status">Ετοιμάζεται ο χάρτης.</p></header>
-<div id="mapbox"><svg id="map" role="img" aria-label="Χάρτης της Κρήτης με τα αξιοθέατα"></svg>
-<div class="zoom"><button id="zin" aria-label="Μεγέθυνση">+</button><button id="zout" aria-label="Σμίκρυνση">−</button><button id="zall" aria-label="Όλη η Κρήτη"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5"/></svg></button></div></div>
+<header class="wrap"><h1>Ξεναγός Κρήτης</h1><p id="status" role="status">Διάλεξε ημέρα και πάτα «Ξεκίνα».</p></header>
+<div id="mapbox"><svg id="map" role="img" aria-label="Χάρτης της διαδρομής"></svg>
+<div class="zoom"><button id="zin" aria-label="Μεγέθυνση">+</button><button id="zout" aria-label="Σμίκρυνση">−</button><button id="zall" aria-label="Όλη η διαδρομή"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5"/></svg></button></div></div>
 </section>
 <style>
 #own{padding-block:20px;border-bottom:1px solid var(--line)}#own h2{font-size:26px;margin-bottom:12px}#own label{font-weight:600}#own input{display:block;width:100%;font-size:16px;min-height:46px;padding:8px 12px;margin-top:4px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}#ownp{margin-block:10px 14px}
@@ -39,41 +39,44 @@ h1{font-size:clamp(28px,6vw,40px)}
 #tplay,#tlive,#tcavo,#tday1,#tday2,#tday3{margin-top:12px}#tlive a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
 #tmsg{margin-top:10px;font-weight:600}#tmsg:empty{display:none}#tour summary{padding-block:12px;cursor:pointer;color:var(--soft)}#ttext{display:block;width:100%;font:inherit;font-size:16px;padding:10px 12px;margin-bottom:8px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:inherit}
 .fine{font-size:14px;color:var(--soft);max-width:70ch;margin-top:4px}
-#route{padding-top:20px}#route h2{font-size:26px}
+#route{padding-block:20px}#route h2{font-size:26px}
 #stops{list-style:none;margin:12px 0;padding:0;display:grid;gap:8px}
 #stops li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;align-items:center;min-height:46px}
 #stops li>b{color:var(--red);font-size:20px;font-weight:800}
 #stops select{width:100%;font-size:16px;min-height:46px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}
 #stops .mv{display:flex}#stops .mv button{width:44px;background:none;border:0;font-size:20px;padding:0}#stops .mv button:disabled{opacity:.25}
-#stops .done{color:var(--soft)}#stops .now span{font-weight:800}#stops small{font-size:14px;color:var(--soft)}
-#next{font-weight:800;font-size:21px;line-height:1.25}#prog{color:var(--soft)}
-#meter{height:8px;border-radius:4px;background:var(--line);margin:8px 0 14px;overflow:hidden}#meter i{display:block;height:100%;width:0;background:var(--red)}
-#tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-top:8px}
-#tabs button{flex:1;background:none;border:0;border-bottom:4px solid transparent;padding:10px 6px;font-weight:600;color:var(--soft);min-height:52px}
-#tabs [aria-selected=true]{color:var(--ink);border-color:var(--red)}
-#p2{padding-block:18px 40px}#hint{color:var(--soft);max-width:66ch}
-#script{list-style:none;margin:8px 0 0;padding:0}#script li{padding:14px 0;border-bottom:1px solid var(--line);max-width:72ch}
-#script small{font-size:14px;color:var(--soft);display:block}#script small::first-letter{text-transform:uppercase}#script b{font-size:20px;line-height:1.25;display:block}#script .stop small{color:var(--red);font-weight:600}
-#script .past b,#script .past p{color:var(--soft);font-weight:400}#script button{margin-top:8px}
-.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:14px;border-bottom:1px solid var(--line)}
+#days{list-style:none;margin:0;padding:0}
+#days li{padding-block:20px;border-bottom:1px solid var(--line);display:grid;gap:4px 16px}
+#days h2{font-size:26px}#days p{color:var(--soft)}#days .acts{margin-top:10px}
+#days .main{flex:1 1 200px;min-height:56px;font-size:19px}
+@media (min-width:700px){#days li{grid-template-columns:minmax(0,1fr) 320px;align-items:center}#days .acts{grid-column:2;grid-row:1/3;margin:0}}
 .main{background:var(--red);color:var(--onred);border:0;border-radius:10px;padding:8px 18px;font-weight:600}
 .alt{background:none;border:1.5px solid var(--line);border-radius:10px;padding:8px 14px;font-weight:600;text-decoration:none;color:inherit;display:inline-flex;align-items:center;min-height:44px}
-.chk{display:flex;gap:8px;align-items:center;min-height:44px}.chk input{width:22px;height:22px;accent-color:var(--red)}
-#note{flex-basis:100%;font-size:14px;color:var(--soft)}
-#card{padding-block:22px 26px}
-#where{color:var(--red);font-weight:600}
-#card h2{font-size:clamp(30px,7vw,44px);margin-block:2px 4px}
-#meta{color:var(--soft)}#text{max-width:66ch;margin-block:12px;font-size:17px}
-#facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px 20px;margin:0 0 18px}
-#facts div{border-top:2px solid var(--line);padding-top:8px}
-#facts dt{font-size:14px;color:var(--soft)}#facts dd{margin:0;font-weight:800;font-size:19px;line-height:1.25}
-#more{margin-bottom:16px}#facts:empty{display:none}
 .acts{display:flex;flex-wrap:wrap;gap:10px}
+#note{padding-top:14px;font-weight:600}#note:empty{display:none}
+#other{margin-top:8px;border-bottom:1px solid var(--line)}#other>summary{padding-block:16px;cursor:pointer;font-weight:600}
+#ownlist{list-style:none;margin:0;padding:0}#ownlist li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-block:8px}#ownlist b{flex:1 1 140px}
+#live{padding-block:18px 32px}
+#title{color:var(--soft)}
+#next{font-weight:800;font-size:24px;line-height:1.2;margin-top:4px}#prog{color:var(--soft)}
+#meter{height:8px;border-radius:4px;background:var(--line);margin:8px 0 14px;overflow:hidden}#meter i{display:block;height:100%;width:0;background:var(--red)}
+#card{margin-top:20px;padding-block:18px 20px;border-block:1px solid var(--line)}
+#where{color:var(--red);font-weight:600}#card h2{font-size:clamp(28px,7vw,40px);margin-block:2px 8px}
+#text{max-width:66ch;font-size:17px;margin-bottom:14px}#say{min-height:52px;min-width:170px}
+#list{font-size:22px;margin-top:22px}
+#script{list-style:none;margin:4px 0 0;padding:0;max-width:72ch}
+#script li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:start;border-bottom:1px solid var(--line);padding-block:8px}
+#script summary{cursor:pointer;min-height:44px;list-style:none}#script summary::-webkit-details-marker{display:none}
+#script summary b{display:block;font-size:19px;line-height:1.3;font-weight:600}#script summary small{display:block;font-size:14px;color:var(--soft)}
+#script p{padding-block:4px 10px}#script .stop b{font-weight:800}#script .stop small{color:var(--red);font-weight:600}
+#script .past b{color:var(--soft);font-weight:400}
+#script li>button{width:48px;height:48px;padding:0;justify-content:center}
+footer{font-size:14px;color:var(--soft);margin-block:24px 40px;max-width:70ch}
 </style>
-<div class="wrap">
-<div id="tabs" role="tablist" aria-label="Προβολή"><button role="tab" id="t1" aria-controls="p1" aria-selected="true">Διαδρομή</button><button role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1">Τι θα ακούσεις</button></div>
-<section id="p2" role="tabpanel" aria-labelledby="t2" hidden><p id="hint"></p><ol id="script"></ol></section>
-<div id="p1" role="tabpanel" aria-labelledby="t1">
+<main class="wrap">
+<p id="note" role="status"></p>
+<div id="idle"><ol id="days"></ol>
+<details id="other"><summary>Άλλη διαδρομή</summary>
 <form id="own" hidden><h2 id="ownh">Νέο δικό μου μέρος</h2>
 <label for="ownn">Όνομα</label><input id="ownn" maxlength="40" autocomplete="off" placeholder="π.χ. Το σπίτι του παππού">
 <p id="ownp" role="status"></p>
@@ -84,40 +87,17 @@ h1{font-size:clamp(28px,6vw,40px)}
 <p id="tmsg" role="status"></p><p id="tlive" hidden><a class="main" href="https://giannisjome.github.io/xenagos/" target="_blank" rel="noopener">Άνοιξε την κανονική εφαρμογή</a></p><button type="button" class="main" id="tplay" hidden>Ξεκίνα την ξενάγηση</button>
 <div class="row" id="tday" hidden><label for="tpick">Ημέρα</label><select id="tpick"></select></div>
 <div class="row" id="tstart" hidden><label for="tfirst">Πρώτη ημέρα του tour</label><input id="tfirst" type="date"></div>
-<button type="button" class="alt" id="tday1">Έτοιμη διαδρομή: 1η ημέρα, Σητεία</button> <button type="button" class="alt" id="tday2">Έτοιμη διαδρομή: 2η ημέρα, Μονή Τοπλού</button> <button type="button" class="alt" id="tday3">Έτοιμη διαδρομή: 3η ημέρα, Μονή Καψά</button> <button type="button" class="alt" id="tcavo">Έτοιμη διαδρομή: Κάβο Σίδερο</button>
+<button type="button" class="alt" id="tcavo">Έτοιμη διαδρομή: Κάβο Σίδερο</button>
 <details><summary>Ή επικόλλησε το πρόγραμμα του tour</summary><textarea id="ttext" rows="6" aria-label="Κείμενο προγράμματος" placeholder="24/12/2026: Ηράκλειο, Κνωσός, Αρχάνες&#10;25/12/2026: Ρέθυμνο, Μονή Αρκαδίου"></textarea><button type="button" class="alt" id="tpaste">Φτιάξε διαδρομή και ξενάγηση</button></details>
 <p class="fine">Αν το site δεν επιτρέπει άμεση ανάγνωση, η διεύθυνση στέλνεται στην υπηρεσία Jina Reader για να τη διαβάσει. Μη βάζεις ιδιωτικούς συνδέσμους κράτησης.</p></form>
-<section id="route"><h2>Η διαδρομή σου</h2>
-<ol id="stops"></ol>
-<div id="track" hidden><p id="next"></p><p id="prog"></p><div id="meter"><i></i></div></div>
-<div class="acts"><button class="alt" id="add">Πρόσθεσε στάση</button><button class="alt" id="mine">Πρόσθεσε δικό μου μέρος</button><button class="alt" id="clear">Νέα διαδρομή</button><button class="alt" id="skip" hidden>Παράλειψε τη στάση</button><a class="alt" id="gmap" target="_blank" rel="noopener" hidden>Οδήγηση στο Google Maps</a></div>
-</section>
-<div class="bar">
-<button class="main" id="go">Ξεκίνα την ξενάγηση</button>
-<label class="chk"><input type="checkbox" id="auto" checked>Αυτόματη ξενάγηση</label>
-<p id="note"></p>
-</div>
-<section id="card">
-<p id="where"></p><h2 id="name"></h2><p id="meta"></p><p id="text"></p><button class="alt" id="more">Περισσότερα</button><dl id="facts"></dl>
-<div class="acts"><button class="main" id="say">Άκουσέ το</button><button class="alt" id="put">Βάλ’ το στη διαδρομή</button><button class="alt" id="ren" hidden>Αλλαγή ονόματος ή θέσης</button><button class="alt" id="del" hidden>Διαγραφή</button><a class="alt" id="nav" target="_blank" rel="noopener">Οδηγίες διαδρομής</a></div>
-</section></div></div>
-<style>
-.list{border-top:1px solid var(--line);padding-block:22px 40px}
-.list h2{font-size:26px}
-.find{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-block:14px 6px}
-.find input{grid-column:1/-1}
-.find input,.find select{width:100%;font-size:16px;min-height:46px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}
-#rows{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));column-gap:28px}
-#rows button{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);padding:11px 0}
-#rows b{font-weight:600}#rows small{font-size:14px;color:var(--soft);grid-column:1}#rows i{font-style:normal;font-weight:600;grid-column:2;grid-row:1}#rows .seen{color:var(--red)}
-footer{font-size:14px;color:var(--soft);margin-top:20px;max-width:70ch}
-</style>
-<section class="wrap list" id="lst"><h2>Όλα τα μέρη</h2>
-<div class="find"><input id="q" type="search" placeholder="Αναζήτηση μέρους" aria-label="Αναζήτηση μέρους">
-<select id="reg" aria-label="Νομός"><option value="">Όλη η Κρήτη</option><option>Χανιά</option><option>Ρέθυμνο</option><option>Ηράκλειο</option><option>Λασίθι</option></select>
-<select id="kind" aria-label="Είδος"><option value="">Κάθε είδος</option><option>Δικό μου μέρος</option></select></div>
-<ul id="rows"></ul>
-<footer>Οι αποστάσεις και η διακεκομμένη γραμμή είναι σε ευθεία, όχι πάνω στον δρόμο. Για οδήγηση άνοιξε το Google Maps, που παίρνει έως 4 στάσεις τη φορά. Οι θέσεις είναι κατά προσέγγιση, όχι για πλοήγηση σε μονοπάτια ή θάλασσα. Ωράρια και πρόσβαση αλλάζουν: έλεγξέ τα πριν πας. Θέσεις: Pleiades (CC BY) και GeoNames (CC BY), θέσεις χωριών του Λασιθίου: © συνεισφέροντες OpenStreetMap (ODbL), ακτογραμμή: Natural Earth. Η αφήγηση γίνεται με συνθετική φωνή: ElevenLabs (elevenlabs.io).</footer></section>
+<section id="route"><h2>Στάσεις</h2><ol id="stops"></ol>
+<div class="acts"><button class="main" id="go">Ξεκίνα τη διαδρομή</button><button class="alt" id="add">Πρόσθεσε στάση</button><button class="alt" id="mine">Πρόσθεσε δικό μου μέρος</button><button class="alt" id="clear">Νέα διαδρομή</button></div>
+<ul id="ownlist"></ul></section></details></div>
+<section id="live" hidden><p id="title"></p><p id="next"></p><p id="prog"></p><div id="meter"><i></i></div>
+<div class="acts"><button class="main" id="stop">Σταμάτα την ξενάγηση</button><button class="alt" id="skip">Παράλειψε τη στάση</button><a class="alt" id="gmap" target="_blank" rel="noopener" hidden>Google Maps</a></div>
+<section id="card"><p id="where"></p><h2 id="name"></h2><p id="text"></p><button class="main" id="say">Άκουσέ το</button></section>
+<h2 id="list">Τι θα ακούσεις</h2><ol id="script"></ol></section>
+<footer>Κράτα την οθόνη ανοιχτή στη διάρκεια της ξενάγησης. Οι αποστάσεις και η διακεκομμένη γραμμή είναι σε ευθεία, όχι πάνω στον δρόμο. Για οδήγηση άνοιξε το Google Maps, που παίρνει έως 4 στάσεις τη φορά. Οι θέσεις είναι κατά προσέγγιση, όχι για πλοήγηση σε μονοπάτια ή θάλασσα. Θέσεις: Pleiades (CC BY) και GeoNames (CC BY), θέσεις χωριών του Λασιθίου: © συνεισφέροντες OpenStreetMap (ODbL), ακτογραμμή: Natural Earth. Η αφήγηση γίνεται με συνθετική φωνή: ElevenLabs (elevenlabs.io).</footer></main>
 <script>
 {
 const COAST=[[[24.129,34.854],[24.122,34.846],[24.122,34.836],[24.126,34.827],[24.136,34.822],[24.136,34.816],[24.108,34.817],[24.086,34.826],[24.046,34.849],[24.046,34.854],[24.057,34.856],[24.068,34.858],[24.075,34.863],[24.079,34.87],[24.093,34.87],[24.104,34.868],[24.129,34.863],[24.129,34.854]],[[26.322,35.315],[26.311,35.297],[26.296,35.285],[26.282,35.275],[26.268,35.26],[26.286,35.209],[26.3,35.185],[26.322,35.197],[26.311,35.182],[26.296,35.167],[26.286,35.15],[26.293,35.136],[26.286,35.118],[26.278,35.099],[26.268,35.084],[26.257,35.072],[26.25,35.064],[26.242,35.039],[26.235,35.033],[26.224,35.032],[26.214,35.028],[26.206,35.023],[26.149,35.003],[26.134,35],[26.106,35],[26.102,35.001],[26.088,35.015],[26.08,35.02],[26.059,35.023],[26.037,35.022],[26.019,35.022],[26.001,35.03],[25.994,35.037],[25.983,35.039],[25.976,35.037],[25.969,35.03],[25.962,35.028],[25.926,35.033],[25.882,35.027],[25.807,35.006],[25.602,35.013],[25.537,34.996],[25.522,34.99],[25.504,34.985],[25.414,34.993],[25.346,34.991],[25.328,34.988],[25.303,34.985],[25.296,34.981],[25.281,34.973],[25.224,34.954],[25.209,34.951],[25.152,34.956],[25.13,34.951],[25.123,34.947],[25.116,34.941],[25.108,34.937],[25.098,34.937],[25.09,34.941],[25.087,34.944],[25.076,34.944],[25.058,34.944],[25.044,34.941],[25.018,34.932],[25.004,34.937],[24.982,34.939],[24.738,34.932],[24.738,34.937],[24.752,34.946],[24.756,34.957],[24.752,34.996],[24.756,35.008],[24.759,35.027],[24.759,35.042],[24.756,35.052],[24.748,35.066],[24.741,35.077],[24.734,35.082],[24.73,35.084],[24.723,35.089],[24.72,35.094],[24.709,35.096],[24.619,35.098],[24.594,35.101],[24.579,35.109],[24.576,35.109],[24.565,35.106],[24.554,35.115],[24.532,35.136],[24.518,35.145],[24.5,35.152],[24.482,35.157],[24.464,35.15],[24.403,35.175],[24.403,35.185],[24.403,35.191],[24.295,35.182],[24.219,35.191],[24.212,35.194],[24.208,35.199],[24.205,35.204],[24.205,35.206],[24.198,35.206],[24.19,35.202],[24.187,35.199],[24.183,35.197],[24.111,35.197],[24.093,35.204],[24.086,35.204],[24.079,35.194],[24.075,35.196],[24.05,35.191],[24.032,35.197],[24.003,35.226],[23.989,35.233],[23.902,35.231],[23.859,35.236],[23.827,35.253],[23.82,35.248],[23.812,35.245],[23.805,35.245],[23.798,35.246],[23.784,35.234],[23.712,35.236],[23.683,35.226],[23.668,35.238],[23.611,35.234],[23.586,35.239],[23.582,35.245],[23.586,35.255],[23.582,35.26],[23.571,35.263],[23.56,35.265],[23.553,35.266],[23.546,35.273],[23.539,35.282],[23.532,35.288],[23.517,35.294],[23.524,35.3],[23.521,35.302],[23.517,35.304],[23.517,35.307],[23.532,35.314],[23.539,35.315],[23.546,35.315],[23.546,35.319],[23.546,35.321],[23.55,35.322],[23.553,35.322],[23.546,35.329],[23.542,35.336],[23.542,35.346],[23.546,35.356],[23.539,35.375],[23.55,35.397],[23.564,35.418],[23.575,35.435],[23.571,35.44],[23.568,35.447],[23.56,35.452],[23.56,35.459],[23.571,35.484],[23.578,35.493],[23.578,35.501],[23.568,35.506],[23.568,35.513],[23.571,35.518],[23.571,35.52],[23.571,35.523],[23.568,35.528],[23.582,35.552],[23.586,35.564],[23.582,35.576],[23.6,35.603],[23.604,35.613],[23.607,35.592],[23.607,35.552],[23.614,35.535],[23.622,35.525],[23.625,35.521],[23.632,35.521],[23.64,35.52],[23.64,35.515],[23.64,35.511],[23.643,35.506],[23.65,35.503],[23.658,35.501],[23.683,35.5],[23.704,35.503],[23.719,35.513],[23.73,35.53],[23.73,35.554],[23.726,35.574],[23.715,35.592],[23.712,35.608],[23.722,35.618],[23.715,35.635],[23.712,35.648],[23.715,35.662],[23.726,35.675],[23.74,35.687],[23.751,35.687],[23.758,35.68],[23.78,35.672],[23.78,35.663],[23.769,35.653],[23.769,35.641],[23.78,35.609],[23.776,35.584],[23.78,35.576],[23.798,35.545],[23.816,35.535],[23.902,35.527],[23.928,35.521],[23.946,35.525],[24,35.52],[24.025,35.521],[24.036,35.523],[24.046,35.528],[24.05,35.535],[24.054,35.545],[24.057,35.554],[24.068,35.555],[24.093,35.554],[24.082,35.591],[24.115,35.601],[24.162,35.597],[24.183,35.586],[24.205,35.542],[24.201,35.535],[24.194,35.532],[24.187,35.518],[24.183,35.513],[24.172,35.51],[24.165,35.508],[24.144,35.506],[24.104,35.515],[24.082,35.515],[24.068,35.506],[24.072,35.498],[24.09,35.489],[24.108,35.483],[24.136,35.474],[24.169,35.456],[24.187,35.452],[24.205,35.454],[24.223,35.461],[24.241,35.471],[24.252,35.479],[24.262,35.434],[24.266,35.415],[24.262,35.378],[24.266,35.369],[24.273,35.364],[24.295,35.364],[24.302,35.359],[24.342,35.348],[24.428,35.369],[24.464,35.363],[24.486,35.373],[24.568,35.385],[24.594,35.391],[24.655,35.418],[24.676,35.424],[24.698,35.427],[24.72,35.427],[24.82,35.413],[24.842,35.403],[24.849,35.41],[24.867,35.417],[24.896,35.425],[24.957,35.403],[24.964,35.41],[24.968,35.412],[24.968,35.415],[24.972,35.425],[25.018,35.415],[25.029,35.403],[25.047,35.405],[25.054,35.403],[25.054,35.398],[25.051,35.391],[25.047,35.386],[25.047,35.38],[25.054,35.356],[25.076,35.344],[25.108,35.342],[25.152,35.344],[25.18,35.351],[25.198,35.349],[25.202,35.348],[25.206,35.342],[25.213,35.337],[25.22,35.336],[25.252,35.336],[25.306,35.342],[25.332,35.337],[25.346,35.336],[25.36,35.342],[25.368,35.336],[25.375,35.342],[25.393,35.329],[25.407,35.312],[25.425,35.3],[25.454,35.294],[25.483,35.297],[25.638,35.346],[25.659,35.349],[25.67,35.348],[25.692,35.337],[25.706,35.336],[25.767,35.336],[25.76,35.322],[25.749,35.31],[25.724,35.294],[25.731,35.288],[25.728,35.278],[25.724,35.272],[25.728,35.265],[25.738,35.26],[25.738,35.277],[25.742,35.285],[25.749,35.283],[25.76,35.275],[25.753,35.268],[25.753,35.265],[25.76,35.26],[25.753,35.253],[25.749,35.256],[25.746,35.256],[25.738,35.255],[25.731,35.246],[25.735,35.238],[25.728,35.226],[25.72,35.211],[25.724,35.191],[25.713,35.182],[25.713,35.174],[25.72,35.163],[25.724,35.153],[25.728,35.133],[25.738,35.131],[25.753,35.133],[25.771,35.126],[25.782,35.118],[25.796,35.115],[25.818,35.116],[25.832,35.123],[25.846,35.15],[25.861,35.157],[25.868,35.157],[25.872,35.158],[25.882,35.165],[25.897,35.182],[25.897,35.185],[25.908,35.187],[25.94,35.189],[25.98,35.196],[25.987,35.197],[26.016,35.214],[26.026,35.223],[26.034,35.226],[26.044,35.228],[26.048,35.226],[26.055,35.228],[26.059,35.233],[26.066,35.233],[26.08,35.224],[26.12,35.216],[26.109,35.206],[26.131,35.196],[26.156,35.197],[26.178,35.207],[26.199,35.219],[26.192,35.221],[26.192,35.223],[26.192,35.226],[26.217,35.248],[26.239,35.268],[26.26,35.285],[26.293,35.288],[26.286,35.3],[26.296,35.3],[26.3,35.3],[26.3,35.304],[26.296,35.312],[26.293,35.315],[26.322,35.315]]];
@@ -353,41 +333,46 @@ const brief=p=>(p.text.match(/^.*?[.;!](?= |$)/)||[p.text])[0];
 
 const $=id=>document.getElementById(id),K=Math.cos(35.2*Math.PI/180);
 const framed=self!==top||!!window.claude; // μέσα στο Claude δεν επιτρέπεται η τοποθεσία
-let pos=null,src='',sel=null,watch=null,riding=0,first=true,acc=0,full=false;
-let route=[{p:null},{p:null},{p:null}],trail=[],gone=0,heard=[],started=false,pick=null,editing=null,slot=-1;const moving=()=>watch!=null||!!riding;
-const told=new Set();let seen={};try{seen=JSON.parse(localStorage.getItem('crete-seen'))||{}}catch{}
+let pos=null,src='',sel=null,watch=null,riding=0,acc=0;
+/* Οι τρεις ημέρες της εκδρομής: από πού ξεκινά, στάσεις, και με τη σειρά όσα συναντά το λεωφορείο */
+const TRIP={"1": {"title": "Ηράκλειο → Σητεία", "start": "Ηράκλειο", "gen": "το Ηράκλειο", "hello": ["hello", "Καλημέρα σας και χρόνια πολλά! Σήμερα ξεκινάμε την εορταστική μας εκδρομή, με προορισμό τη Σητεία."], "stops": ["Άγιος Γεώργιος Σεληνάρι", "Μονή Κρεμαστών", "Σητεία"], "see": ["Νέα Αλικαρνασσός", "Καρτερός", "Αμνισός", "Κοκκίνη Χάνι", "Γούρνες", "Κάτω Γούβες", "Αποσελέμης", "Χερσόνησος", "Κουτουλουφάρι", "Σταλίδα", "Μάλια", "Ανάκτορο Μαλίων", "Άγιος Γεώργιος Σεληνάρι", "Βραχάσι", "Λατσίδα", "Νεάπολη", "Νικηθιανός", "Λίμνες", "Μονή Κρεμαστών", "Άγιος Νικόλαος", "Αμμουδάρα Αγίου Νικολάου", "Ίστρο", "Γουρνιά", "Παχειά Άμμος", "Καβούσι", "Πλάτανος", "Λάστρος", "Σφάκα", "Τουρλωτή", "Μυρσίνη", "Μέσα Μουλιανά", "Έξω Μουλιανά", "Χαμαίζι", "Σκοπή", "Σητεία"]}, "2": {"title": "Σητεία → Μονή Τοπλού → Παλαίκαστρο → Σητεία", "start": "Σητεία", "gen": "τη Σητεία", "hello": ["hello2", "Χρόνια πολλά, φίλες και φίλοι, και καλή χρονιά! Εύχομαι σε όλους υγεία, αγάπη και όμορφα ταξίδια. Σήμερα, πρώτη ημέρα του χρόνου, ξεκινάμε για ένα από τα αρχαιότερα και ιστορικότερα μοναστήρια της Κρήτης, τη Μονή Τοπλού. Μετά θα πιούμε τον καφέ μας στο Παλαίκαστρο, και θα επιστρέψουμε στη Σητεία, για το Πρωτοχρονιάτικο γεύμα μας."], "stops": ["Μονή Τοπλού", "Παλαίκαστρο", "Σητεία"], "see": ["Αγία Φωτιά Σητείας", "Μονή Τοπλού", "Βάι", "Παλαίκαστρο", "Σητεία"]}, "3": {"title": "Σητεία → Μονή Καψά → Ιεράπετρα → Ηράκλειο", "start": "Σητεία", "gen": "τη Σητεία", "hello": ["hello3", "Καλημέρα σας, φίλες και φίλοι, και χρόνια πολλά! Αφήνουμε σήμερα την όμορφη Σητεία, και ξεκινάμε για μια μοναδική εκδρομή. Θα περάσουμε από την άλλη πλευρά του νησιού, στο Λιβυκό πέλαγος. Πρώτα θα προσκυνήσουμε στην ιστορική Μονή Καψά. Το μεσημέρι θα φάμε στην Ιεράπετρα, θα πιούμε τον καφέ μας στον Άγιο Νικόλαο, και το βράδυ θα είμαστε στο Ηράκλειο. Μια μικρή υπενθύμιση: ρίξτε μια ματιά, μήπως ξεχάσατε κάτι στο δωμάτιο."], "stops": ["Μονή Καψά", "Ιεράπετρα", "Άγιος Νικόλαος", "Ηράκλειο"], "see": ["Πισκοκέφαλο", "Πραισός", "Λιθίνες", "Μονή Καψά", "Μακρύς Γιαλός", "Κουτσουράς", "Ιεράπετρα", "Φαράγγι Χα", "Άγιος Νικόλαος", "Ηράκλειο"]}},by=n=>P.find(p=>p.n===n);
+let day=0,live=false;
+let route=[{p:null},{p:null},{p:null}],trail=[],gone=0,heard=[],pick=null,editing=null,slot=-1;const moving=()=>watch!=null||!!riding;
+const told=new Set();
 const km=(a,b)=>{const t=Math.PI/180,x=Math.sin((b.la-a.la)*t/2)**2+Math.cos(a.la*t)*Math.cos(b.la*t)*Math.sin((b.lo-a.lo)*t/2)**2;return 12742*Math.asin(Math.sqrt(x))};
 const dist=d=>d<1?Math.max(10,Math.round(d*100)*10)+' μ.':d.toLocaleString('el',{maximumFractionDigits:d<10?1:0})+' χλμ';
 const dir=(a,b)=>['βόρεια','βορειοανατολικά','ανατολικά','νοτιοανατολικά','νότια','νοτιοδυτικά','δυτικά','βορειοδυτικά'][Math.round((Math.atan2((b.lo-a.lo)*K,b.la-a.la)*180/Math.PI+360)/45)%8];
 const near=()=>P.map(p=>({p,d:km(pos,p)})).sort((a,b)=>a.d-b.d);
-const here=()=>P.filter(p=>km(pos,p)<=p.r&&!(moving()&&nextStop()?.p!==p&&muted(p))).sort((a,b)=>(moving()?aud(b)-aud(a):0)||a.r-b.r)[0]||null;
+const here=()=>P.filter(p=>km(pos,p)<=p.r&&!(nextStop()?.p!==p&&muted(p))).sort((a,b)=>(moving()?aud(b)-aud(a):0)||a.r-b.r)[0]||null;
 
 /* Χάρτης */
 const map=$('map'),X=lo=>(lo-24.9)*K,Y=la=>35.2-la,V={x:0,y:-.03,s:1};let W=1,H=1;
 const px=(lo,la)=>[W/2+(X(lo)-V.x)*V.s,H/2+(Y(la)-V.y)*V.s];
 const land=COAST.map(r=>'M'+r.map(c=>X(c[0]).toFixed(4)+' '+Y(c[1]).toFixed(4)).join('L')+'Z').join('')+
  [[25.7072,34.874,.022],[25.862,35.189,.012],[25.2187,35.4447,.025],[25.738,35.2975,.004],[23.579,35.611,.007],[23.541,35.2715,.006]].map(([a,b,r])=>`M${X(a)-r} ${Y(b)}a${r} ${r*.45} 0 1 0 ${2*r} 0a${r} ${r*.45} 0 1 0 ${-2*r} 0`).join('');
+// στον χάρτη φαίνονται μόνο τα μέρη της διαδρομής
+const vis=p=>day?TRIP[day].see.includes(p.n)&&(aud(p)||has(p.n))||p.n===TRIP[day].start:p===sel||p.own||route.some(q=>q.p===p)||!route.some(q=>q.p)&&Object.values(TRIP).some(t=>t.stops.includes(p.n));
+const way=()=>{const S=route.filter(q=>q.p).map(q=>q.p);return day?[by(TRIP[day].start),...TRIP[day].see.map(by).filter(p=>aud(p)||has(p.n))]:S.flatMap((p,i)=>i?[...via(S[i-1],p),p]:[p])};
 const fit=()=>Math.min(W/2.62,H/1);
 function draw(){
  V.s=Math.min(Math.max(V.s,fit()),fit()*60);V.x=Math.min(1.3,Math.max(-1.3,V.x));V.y=Math.min(.5,Math.max(-.6,V.y));
  const z=V.s/fit(),boxes=[[W-160,H-60,W,H]],hit=b=>boxes.some(c=>b[0]<c[2]&&b[2]>c[0]&&b[1]<c[3]&&b[3]>c[1]);let g='',t='';
  const order=[...P].sort((a,b)=>(b===sel)-(a===sel)||!!b.own-!!a.own||(b.kind==='Πόλη')-(a.kind==='Πόλη')||!!a.min-!!b.min||b.r-a.r);
- for(const p of order){if(p.min&&z<2.5&&p!==sel&&!route.some(q=>q.p===p))continue;const[x,y]=px(p.lo,p.la);if(x<-9||y<-9||x>W+9||y>H+9)continue;const s=p===sel;
+ for(const p of order){if(!vis(p))continue;const[x,y]=px(p.lo,p.la);if(x<-9||y<-9||x>W+9||y>H+9)continue;const s=p===sel;
   g=`<circle cx="${x}" cy="${y}" r="${s?8:p.min?3.5:z>2.5?6:4}" fill="${s||p.own?'var(--red)':'#fff'}" stroke="${s||p.own?'#fff':'#14262f'}" stroke-width="${s?2.5:1.5}"/>`+(s?'':g)+(s?g:'');
   const w=p.n.length*7.4,L=x+w+14>W,b=[L?x-w-12:x+4,y-10,L?x-4:x+w+12,y+10];
-  if((s||z>2||p.own||p.kind==='Πόλη')&&!hit(b)&&b[0]>0){boxes.push(b);t+=`<text x="${L?x-11:x+11}" y="${y+4}" text-anchor="${L?'end':'start'}">${esc(p.n)}</text>`}}
+  if((s||z>2||p.own||p.kind==='Πόλη'||route.some(q=>q.p===p))&&!hit(b)&&b[0]>0){boxes.push(b);t+=`<text x="${L?x-11:x+11}" y="${y+4}" text-anchor="${L?'end':'start'}">${esc(p.n)}</text>`}}
  let me='';if(pos){const[x,y]=px(pos.lo,pos.la),a=acc/111000*V.s;me=(a>16?`<circle cx="${x}" cy="${y}" r="${a}" fill="#fff" opacity=".22"/>`:'')+`<circle cx="${x}" cy="${y}" r="15" fill="none" stroke="#fff" stroke-width="3"/><circle cx="${x}" cy="${y}" r="15" fill="none" stroke="var(--red)" stroke-width="1.5"/>`}
  let pk='';if(pick&&!$('own').hidden){const[x,y]=px(pick.lo,pick.la);pk=`<path d="M${x} ${y}c-5-9-12-14-12-22a12 12 0 0 1 24 0c0 8-7 13-12 22z" fill="#a8281e" stroke="#fff" stroke-width="2"/><circle cx="${x}" cy="${y-22}" r="4" fill="#fff"/>`}
- const line=a=>a.map(o=>px(o.lo,o.la).map(n=>n.toFixed(1)).join()).join(' '),S=route.filter(q=>q.p);
- let rt=S.length>1?`<polyline points="${line(S.flatMap((q,i)=>i?[...via(S[i-1].p,q.p),q.p]:[q.p]))}" fill="none" stroke="#14262f" stroke-width="2.5" stroke-dasharray="2 7" stroke-linecap="round"/>`:'';
+ const line=a=>a.map(o=>px(o.lo,o.la).map(n=>n.toFixed(1)).join()).join(' '),S=way();
+ let rt=S.length>1?`<polyline points="${line(S)}" fill="none" stroke="#14262f" stroke-width="2.5" stroke-dasharray="2 7" stroke-linecap="round"/>`:'';
  if(trail.length>1)rt+=`<polyline points="${line(trail)}" fill="none" stroke="var(--red)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>`;
  const pins=route.map((q,i)=>{if(!q.p)return'';const[x,y]=px(q.p.lo,q.p.la);return`<circle cx="${x}" cy="${y}" r="12" fill="${q.done?'#50636c':'#a8281e'}" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y+4.5}" text-anchor="middle" style="stroke:none">${i+1}</text>`}).join('');
  map.innerHTML=`<path d="${land}" transform="translate(${W/2-V.x*V.s} ${H/2-V.y*V.s}) scale(${V.s})" fill="var(--land)" stroke="#fff" stroke-opacity=".55" stroke-width="2" vector-effect="non-scaling-stroke"/>${rt}${g}${pins}${me}${t}${pk}`}
 const zoom=(f,cx=W/2,cy=H/2)=>{const a=V.x+(cx-W/2)/V.s,b=V.y+(cy-H/2)/V.s;V.s=Math.min(Math.max(V.s*f,fit()),fit()*60);V.x=a-(cx-W/2)/V.s;V.y=b-(cy-H/2)/V.s;draw()};
 const look=(o,z)=>{V.x=X(o.lo);V.y=Y(o.la);V.s=Math.max(V.s,fit()*z);draw()};
-const all=()=>{V.x=0;V.y=-.03;V.s=fit();draw()};
 const ro=new ResizeObserver(()=>{const z=V.s/fit();W=map.clientWidth;H=map.clientHeight;V.s=V.s===1?fit():fit()*z;draw()});ro.observe(map);
-$('zin').onclick=()=>zoom(1.8);$('zout').onclick=()=>zoom(1/1.8);$('zall').onclick=all;
+$('zin').onclick=()=>zoom(1.8);$('zout').onclick=()=>zoom(1/1.8);$('zall').onclick=()=>fitRoute();
 map.addEventListener('wheel',e=>{e.preventDefault();const b=map.getBoundingClientRect();zoom(e.deltaY<0?1.2:1/1.2,e.clientX-b.x,e.clientY-b.y)},{passive:false});
 const pt=new Map();let moved=0;
 map.onpointerdown=e=>{map.setPointerCapture(e.pointerId);if(!pt.size)moved=0;pt.set(e.pointerId,[e.clientX,e.clientY])};
@@ -398,10 +383,8 @@ map.onpointermove=e=>{const o=pt.get(e.pointerId);if(!o)return;const n=[e.client
 map.onpointercancel=e=>pt.delete(e.pointerId);
 map.onpointerup=e=>{if(!pt.delete(e.pointerId)||moved>6||pt.size)return;const b=map.getBoundingClientRect(),x=e.clientX-b.x,y=e.clientY-b.y;
  if(!$('own').hidden){pick={la:35.2-(V.y+(y-H/2)/V.s),lo:24.9+(V.x+(x-W/2)/V.s)/K};ownMsg();draw();return}
- const c=P.filter(p=>!p.min||V.s>fit()*2.5).map(p=>{const[a,d]=px(p.lo,p.la);return{p,d:Math.hypot(a-x,d-y)}}).sort((a,b)=>a.d-b.d)[0];
- if(moving()||!framed){if(c.d<20)show(c.p);return}
- const o=c.d<20?c.p:{la:35.2-(V.y+(y-H/2)/V.s),lo:24.9+(V.x+(x-W/2)/V.s)/K};
- acc=0;told.clear();setPos(o.la,o.lo,'tap');};
+ const c=P.filter(vis).map(p=>{const[a,d]=px(p.lo,p.la);return{p,d:Math.hypot(a-x,d-y)}}).sort((a,b)=>a.d-b.d)[0];
+ if(live&&c&&c.d<24)show(c.p)};
 
 /* Φωνή: έτοιμες ηχογραφήσεις. Κάθε κλιπ είναι ένα κομμάτι (αρχή, μήκος σε bytes) μέσα στο αρχείο mp3 */
 const CLIPS={"b100":["t",0,119536],"b102":["t",119536,139598],"b108":["t",259134,215457],"b110":["t",474591,135836],"b112":["t",610427,542720],"b12":["t",1153147,133746],"b121":["t",1286893,105743],"b122":["t",1392636,122880],"b123":["t",1515516,77949],"b124":["t",1593465,95921],"b125":["t",1689386,74605],"b126":["t",1763991,105743],"b127":["t",1869734,73560],"b128":["t",1943294,76068],"b129":["t",2019362,135209],"b130":["t",2154571,72515],"b131":["t",2227086,129776],"b134":["t",2356862,85054],"b138":["t",2441916,399360],"b140":["t",2841276,164675],"b141":["t",3005951,163422],"b149":["t",3169373,205635],"b150":["t",3375008,162377],"b151":["t",3537385,109714],"b2":["t",3647099,133328],"b201":["t",3780427,118282],"b202":["t",3898709,220682],"b301":["t",4119391,352130],"b302":["t",4471521,160078],"b303":["t",4631599,82755],"b46":["t",4714354,75859],"b51":["t",4790213,115147],"b57":["t",4905360,242834],"b58":["t",5148194,702380],"b80":["t",5850574,40542],"b86":["t",5891116,61648],"b88":["t",5952764,51617],"b90":["t",6004381,52244],"b92":["t",6056625,61440],"hello":["t",6118065,57051],"hello2":["t",6175116,175542],"hello3":["t",6350658,223190],"n100":["t",6573848,9613],"n102":["t",6583461,12956],"n108":["t",6596417,17345],"n110":["t",6613762,9404],"n112":["t",6623166,11284],"n12":["t",6634450,11284],"n121":["t",6645734,7732],"n122":["t",6653466,8986],"n123":["t",6662452,9613],"n124":["t",6672065,8777],"n125":["t",6680842,9195],"n126":["t",6690037,10031],"n127":["t",6700068,11911],"n128":["t",6711979,11284],"n129":["t",6723263,9613],"n130":["t",6732876,8777],"n131":["t",6741653,11493],"n134":["t",6753146,12956],"n138":["t",6766102,13374],"n140":["t",6779476,9613],"n141":["t",6789089,10448],"n149":["t",6799537,10448],"n150":["t",6809985,10448],"n151":["t",6820433,9613],"n2":["t",6830046,13792],"n201":["t",6843838,8150],"n202":["t",6851988,10031],"n301":["t",6862019,10031],"n302":["t",6872050,13165],"n303":["t",6885215,27585],"n46":["t",6912800,13374],"n51":["t",6926174,8777],"n57":["t",6934951,9404],"n58":["t",6944355,11284],"n80":["t",6955639,9404],"n86":["t",6965043,8150],"n88":["t",6973193,12120],"n90":["t",6985313,9613],"n92":["t",6994926,9404]},FILES={t:'voice/theos-v1.mp3'},packs={},urls={};
@@ -412,8 +395,8 @@ const player=new Audio();let speaking=false,job=0,stopNow=()=>{},unlocked=false;
 const SIL=(()=>{const n=800,b=new Uint8Array(44+n).fill(128),d=new DataView(b.buffer),t=(o,x)=>[...x].forEach((c,i)=>b[o+i]=c.charCodeAt());t(0,'RIFF');d.setUint32(4,36+n,true);t(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,8000,true);d.setUint32(28,8000,true);d.setUint16(32,1,true);d.setUint16(34,8,true);t(36,'data');d.setUint32(40,n,true);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))})();
 const unlock=()=>{if(unlocked)return;unlocked=true;player.src=SIL;player.play().catch(()=>{unlocked=false});};
 // ακούγονται μόνο οι ηχογραφήσεις. Όπου δεν υπάρχει, το μέρος έχει μόνο κείμενο
-const aud=p=>!!(p&&!p.own&&CLIPS['b'+p.k]),only=q=>q.filter(([k])=>k&&CLIPS[k]);
-const voice=()=>{$('say').textContent=speaking?'Σταμάτα':'Άκουσέ το';$('say').hidden=!speaking&&!aud(sel)};
+const aud=p=>!!(p&&!p.own&&CLIPS['b'+p.k]&&!backTo(p)),only=q=>q.filter(([k])=>k&&CLIPS[k]);
+const voice=()=>{$('say').textContent=speaking?'Σταμάτα τον ήχο':'Άκουσέ το';$('say').hidden=!speaking&&!(sel?aud(sel):day)};
 const hush=keepLine=>{if(!keepLine)line=[];job++;player.pause();stopNow();speaking=false;voice()};
 const play=u=>new Promise((ok,no)=>{stopNow=ok;player.onended=ok;player.onerror=()=>no(0);player.src=u;player.play().catch(no)});
 // Κάθε αφήγηση είναι μια λίστα από [ηχογράφηση, κείμενο]. Οι αφίξεις προηγούνται από όσα απλώς περνάμε.
@@ -423,93 +406,84 @@ const about=p=>aud(p)?[nm(p),['b'+p.k,p.text]]:[];
 async function run(q,kind){hush(true);const j=job;speaking=true;now=kind;voice();let bad=0;
  for(const[k]of q){if(j!==job)return;try{const u=await clip(k);if(j!==job)return;await play(u)}catch(e){if(e?.name==='NotAllowedError'){bad=2;break}bad=1}}
  if(j!==job)return;speaking=false;now='';voice();
- if(bad)$('note').textContent=bad===2?'Ο browser μπλόκαρε τον ήχο. Πάτησε «Άκουσέ το» μία φορά.':'Η ηχογράφηση δεν φορτώθηκε. Έλεγξε τη σύνδεση στο internet.';
+ if(bad)$('note').textContent=bad===2?'Ο browser μπλόκαρε τον ήχο. Πάτα «Άκουσέ το» μία φορά.':'Η ηχογράφηση δεν φορτώθηκε. Έλεγξε τη σύνδεση στο internet.';
  const n=line.shift();if(n&&bad!==2)run(n.q,n.kind)}
 function tell(q,kind){q=only(q);if(!q.length)return;if(!speaking)return run(q,kind);
- if(kind==='stop'){line=line.filter(x=>x.kind==='stop');if(now==='pass'||now==='soon')return run(q,kind)}
+ if(kind==='stop'){line=line.filter(x=>x.kind==='stop');if(now==='pass')return run(q,kind)}
  line.push({q,kind});const pass=line.filter(x=>x.kind==='pass');if(pass.length>2)line.splice(line.indexOf(pass[0]),1)}
 const say=p=>{line=[];const q=only(about(p));if(q.length)return run(q,'one');if(speaking)hush()};
-function welcome(){const S=route.filter(q=>q.p&&!q.done).map(q=>q.p);if(!$('auto').checked||trail.length||!S.length)return;
- // εορταστικό καλωσόρισμα, μόνο στις γιορτές και μόνο για τη διαδρομή προς Σητεία
- const now=new Date(),fest=now.getMonth()===11&&now.getDate()>14||now.getMonth()===0&&now.getDate()<11;
- if(dayOn===2&&now.getMonth()===0&&now.getDate()===1)return tell([['hello2','Χρόνια πολλά, φίλες και φίλοι, και καλή χρονιά!']],'intro');
- if(dayOn===3&&fest)return tell([['hello3','Καλημέρα σας, φίλες και φίλοι, και χρόνια πολλά!']],'intro');
- if(dayOn!==2&&S.every(p=>p.rec)){const d=new Date(),m=d.getMonth(),n=d.getDate();if((m===11&&n>14||m===0&&n<11)&&S.at(-1).n==='Σητεία')tell([['hello','Καλημέρα σας και χρόνια πολλά! Σήμερα ξεκινάμε την εορταστική μας εκδρομή, με προορισμό τη Σητεία.']],'intro');return}
-}
-$('say').onclick=()=>{unlock();speaking?hush():sel&&say(sel)};
-$('auto').onchange=e=>{if(!e.target.checked)hush();if(moving())script()};
+const welcome=()=>day&&tell([TRIP[day].hello],'intro');
+$('say').onclick=()=>{unlock();speaking?hush():sel?say(sel):welcome()};
 
 /* Θέση και αναγνώριση */
-function show(p){if(p!==sel){if(speaking&&!moving())hush();full=false;$('del').dataset.sure='';$('del').textContent='Διαγραφή'}sel=p;const d=pos?km(pos,p):null,h=pos&&here()===p;
- $('where').textContent=h?(src==='tap'?'Είσαι εδώ (επιλογή στον χάρτη)':src==='gps'?'Βρίσκεσαι εδώ':'Είσαι εδώ (προσομοίωση)'):d!=null&&d<300?dist(d)+' '+dir(pos,p)+' από εσένα':p.own?'Δικό μου μέρος':p.min?'Χωριό':'Αξιοθέατο';
- voice();$('name').textContent=p.n;$('meta').textContent=p.kind+', '+p.reg;$('text').textContent=full?whole(p):brief(p);$('more').hidden=full||brief(p).length>=whole(p).length;$('ren').hidden=$('del').hidden=!p.own;$('put').disabled=route.some(q=>q.p===p);$('put').textContent=$('put').disabled?'Είναι στη διαδρομή':'Βάλ’ το στη διαδρομή';
- $('facts').innerHTML=p.facts.map(f=>`<div><dt>${f[0]}</dt><dd>${f[1]}</dd></div>`).join('');
- $('nav').href=`https://www.google.com/maps/dir/?api=1&destination=${p.la},${p.lo}`;draw()}
+function show(p){if(p!==sel&&speaking&&!moving())hush();sel=p;$('card').hidden=!p&&!day;
+ if(p){const d=pos?km(pos,p):null;$('where').textContent=d!=null&&here()===p?'Είσαι εδώ':d!=null&&d<300?dist(d)+' '+dir(pos,p):'';$('name').textContent=p.n;$('text').textContent=backTo(p)||whole(p)}
+ else if(day){$('where').textContent=day+'η ημέρα';$('name').textContent='Καλωσόρισμα';$('text').textContent=TRIP[day].hello[1]}
+ voice();draw()}
+// είναι το λεωφορείο πάνω στη διαδρομή της ημέρας, ή ακόμη μακριά από την αφετηρία;
+function begun(){if(!pos)return false;if(!day||heard.length||route.some(q=>q.done))return true;const a=by(TRIP[day].start),b=nextStop()?.p;return!b||km(pos,a)<4||km(pos,a)+km(pos,b)<km(a,b)*1.25+2}
 let last;
-function setPos(la,lo,from){const jump=src!==from;pos={la,lo};src=from;const h=here(),n=near();
- const arrived=moving()?advance():null;
- if(arrived)log(arrived.p,route.indexOf(arrived)+1);else if(h&&moving()&&nextStop()?.p!==h&&!muted(h))log(h);
- if(arrived){show(arrived.p);told.add(arrived.p.i);look(from==='gps'?pos:arrived.p,5);mark(arrived.p);
-  if($('auto').checked){tell(backTo(arrived.p)?[nm(arrived.p)]:about(arrived.p),'stop')}
-  if(!nextStop())finish()}
- else if(h){if(h!==last||jump){show(h);if(from!=='ride')look(from==='gps'?pos:h,from==='tap'?1:5);if(from==='gps')mark(h);
-   if(!first&&$('auto').checked&&!told.has(h.i)&&!(moving()&&(nextStop()?.p===h||muted(h)))){told.add(h.i);moving()?tell(about(h),'pass'):say(h)}}else show(sel||h)}
- else if(moving()&&nextStop())show(sel||nextStop().p);
- else if(n[0].d>45)show(sel||P[0]);
- else show(last!==null||jump?n[0].p:sel);
- $('status').textContent=h?(moving()?'Περνάς από: ':'Αναγνωρίστηκε: ')+h.n:n[0].d>45?'Είσαι εκτός Κρήτης.'+(framed?' Άγγιξε τον χάρτη.':''):`Πλησιέστερο: ${n[0].p.n}, ${dist(n[0].d)} ${dir(pos,n[0].p)}`;
+function setPos(la,lo,from){const fresh=!pos||src!==from;pos={la,lo};src=from;if(!live)return draw();
+ const arrived=moving()?advance():null,h=here();
+ if(arrived){told.add(arrived.p.i);log(arrived.p,route.indexOf(arrived)+1);show(arrived.p);tell(backTo(arrived.p)?[nm(arrived.p)]:about(arrived.p),'stop')}
+ else if(h&&moving()&&nextStop()?.p!==h&&!told.has(h.i)){told.add(h.i);log(h);show(h);tell(about(h),'pass')}
+ else show(sel);
+ if(begun()&&(fresh||h!==last))look(pos,6);
+ last=h;const q=nextStop();
+ $('status').textContent=!q?'Η διαδρομή ολοκληρώθηκε.':!begun()?`Η ${day}η ημέρα ξεκινά από ${TRIP[day].gen}, ${dist(km(pos,by(TRIP[day].start)))} ${dir(pos,by(TRIP[day].start))}. Η ξενάγηση αρχίζει μόλις μπεις στη διαδρομή.`:h?'Τώρα: '+h.n:'Σε κίνηση.';
  if(from==='ride'){V.x=X(lo);V.y=Y(la)}
- last=h;first=false;draw();rows();if(moving())panel()}
-const mark=p=>{if(src!=='gps')return;seen[p.n]=1;try{localStorage.setItem('crete-seen',JSON.stringify(seen))}catch{}};
+ if(arrived&&!q)finish();else panel();draw()}
 
 /* Διαδρομή */
 const ord=i=>i+1+'η',nextStop=()=>route.find(q=>q.p&&!q.done);
 const save=()=>{if(!framed)try{localStorage.setItem('crete-route',JSON.stringify(pack()))}catch{}};
-const pack=()=>({r:route.map(q=>[q.p?.n||'',q.done?1:0]),trail,gone,heard});
-const unpack=d=>{if(!d?.r)return;route=d.r.map(([n,k])=>({p:P.find(p=>p.n===n)||null,done:!!k}));trail=d.trail||[];gone=d.gone||0;heard=Array.isArray(d.heard)?d.heard:[];started=heard.length>0};
+const pack=()=>({r:route.map(q=>[q.p?.n||'',q.done?1:0]),trail,gone,heard,day});
+const unpack=d=>{if(!d?.r)return;route=d.r.map(([n,k])=>({p:P.find(p=>p.n===n)||null,done:!!k}));trail=d.trail||[];gone=d.gone||0;heard=Array.isArray(d.heard)?d.heard:[];day=TRIP[d.day]?d.day:0};
 function advance(){
  const l=trail[trail.length-1],d=l?km(l,pos):0;
  // αγνοεί το τρέμουλο του GPS και τις πολύ ανακριβείς θέσεις
- if(!l||(acc<120&&d>Math.max(.015,acc/2000))){gone+=d;trail.push({la:+pos.la.toFixed(5),lo:+pos.lo.toFixed(5)});if(trail.length>1500)trail=trail.filter((_,i)=>i%2===0||i===trail.length-1);save()}
- const q=nextStop();if(q&&acc<1000&&km(pos,q.p)<=Math.min(q.p.r,1.5)){q.done=true;save();return q}return null}
-function panel(){applyDay();const OPT=opts(),on=moving(),S=route.filter(q=>q.p),done=S.filter(q=>q.done).length,q=nextStop(),live=on||done>0;
- $('stops').innerHTML=route.map((s,i)=>on?(s.p?`<li class="${s.done?'done':s===q?'now':''}"><b>${ord(i)}</b><span>${esc(s.p.n)}</span><small>${s.done?'Ολοκληρώθηκε':pos?dist(km(pos,s.p)):''}</small></li>`:''):
-  `<li><b>${ord(i)}</b><select id="stop${i}" data-i="${i}" aria-label="${ord(i)} στάση"><option value="">Διάλεξε μέρος</option><option value="new">Δικό μου μέρος, με δικό μου όνομα</option>${OPT}</select><span class="mv"><button data-up="${i}" aria-label="Πιο πάνω" ${i?'':'disabled'}>↑</button><button data-del="${i}" aria-label="Αφαίρεση στάσης">×</button></span></li>`).join('');
- if(!on)route.forEach((s,i)=>$('stop'+i).value=s.p?s.p.i:'');
- $('track').hidden=!live||!S.length;
- $('next').textContent=q?`Επόμενη στάση: ${q.p.n}${pos?', '+dist(km(pos,q.p))+' '+dir(pos,q.p):''}`:'Ολοκλήρωσες τη διαδρομή';
+ if(begun()&&(!l||acc<120&&d>Math.max(.015,acc/2000))){gone+=d;trail.push({la:+pos.la.toFixed(5),lo:+pos.lo.toFixed(5)});if(trail.length>1500)trail=trail.filter((_,i)=>i%2===0||i===trail.length-1);save()}
+ // αν χάθηκε μια στάση, η επόμενη που φτάνεις μετρά κανονικά (όχι όμως η τελευταία, που μπορεί να είναι και η αφετηρία)
+ const S=route.filter(q=>q.p&&!q.done),i=acc<1000?S.findIndex((q,i)=>(!i||day&&i<S.length-1)&&km(pos,q.p)<=Math.min(q.p.r,1.5)):-1;
+ if(i<0)return null;for(const q of S.slice(0,i+1))q.done=true;save();return S[i]}
+function panel(){applyDay();const S=route.filter(q=>q.p),done=S.filter(q=>q.done).length,q=nextStop();
+ $('idle').hidden=live;$('live').hidden=!live;
+ if(!live){const mid=day&&q&&(done||heard.length);
+  $('days').innerHTML=Object.entries(TRIP).map(([n,t])=>`<li><h2>${n}η ημέρα</h2><p>${t.title}</p><div class="acts">${mid&&+n===day?`<button class="main" data-day="${n}" data-on="1">Συνέχισε</button><button class="alt" id="tday${n}" data-day="${n}">Από την αρχή</button>`:`<button class="main" id="tday${n}" data-day="${n}" aria-label="Ξεκίνα την ${n}η ημέρα">Ξεκίνα</button>`}</div></li>`).join('');
+  const E=day?[{p:null}]:route,OPT=opts();
+  $('stops').innerHTML=E.map((s,i)=>`<li><b>${ord(i)}</b><select id="stop${i}" data-i="${i}" aria-label="${ord(i)} στάση"><option value="">Διάλεξε μέρος</option><option value="new">Δικό μου μέρος, με δικό μου όνομα</option>${OPT}</select><span class="mv"><button data-up="${i}" aria-label="Πιο πάνω" ${i?'':'disabled'}>↑</button><button data-del="${i}" aria-label="Αφαίρεση στάσης">×</button></span></li>`).join('');
+  E.forEach((s,i)=>$('stop'+i).value=s.p?s.p.i:'');$('add').disabled=E.length>=10;$('go').disabled=!!day||!S.length;
+  $('ownlist').innerHTML=mineAll().map(o=>{const p=by(o.n);return`<li><b>${esc(p.n)}</b><button class="alt" data-ren="${p.i}">Αλλαγή</button><button class="alt" data-rm="${p.i}">Διαγραφή</button></li>`}).join('');return}
+ $('title').textContent=day?`${day}η ημέρα: ${TRIP[day].title}`:S.map(q=>q.p.n).join(' → ');
+ $('next').textContent=q?`Επόμενη στάση: ${day===2&&backTo(q.p)?'επιστροφή στη Σητεία':q.p.n}${pos&&begun()?', '+dist(km(pos,q.p)):''}`:'Η διαδρομή ολοκληρώθηκε';
  $('prog').textContent=`${done} από ${S.length} στάσεις. Διένυσες ${dist(gone).replace(/^10 μ\.$/,'0 μ.')}`;
  document.querySelector('#meter i').style.width=(S.length?done/S.length*100:0)+'%';
- $('add').hidden=$('clear').hidden=on;$('skip').hidden=!on||!q;$('add').disabled=route.length>=10;
+ $('skip').hidden=!q;$('stop').textContent=q?'Σταμάτα την ξενάγηση':'Κλείσιμο';
  const L=S.filter(s=>!s.done).slice(0,4).map(s=>s.p.la+','+s.p.lo);$('gmap').hidden=!L.length;
  if(L.length)$('gmap').href='https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+L.pop()+(L.length?'&waypoints='+encodeURIComponent(L.join('|')):'');
- $('go').textContent=on?'Σταμάτα':S.length?(done&&q?'Συνέχισε τη διαδρομή':done?'Ξανά από την αρχή':'Ξεκίνα τη διαδρομή'):'Ξεκίνα την ξενάγηση';$('go').disabled=framed&&!S.length;script()}
+ script()}
 const opts=()=>(P.some(p=>p.own)?`<optgroup label="Δικά μου μέρη">${P.filter(p=>p.own).map(p=>`<option value="${p.i}">${esc(p.n)}</option>`).join('')}</optgroup>`:'')+['Χανιά','Ρέθυμνο','Ηράκλειο','Λασίθι'].map(r=>`<optgroup label="${r}">${P.filter(p=>p.reg===r&&!p.own).sort((a,b)=>a.n.localeCompare(b.n,'el')).map(p=>`<option value="${p.i}">${esc(p.n)}</option>`).join('')}</optgroup>`).join('');
 // όταν αλλάζει το σχέδιο, η πρόοδος ξεκινά από την αρχή
-const edited=()=>{route.forEach(q=>{q.done=q.soon=false});trail=[];gone=0;heard=[];started=false;save();panel();fitRoute();if(sel)show(sel)};
-function fitRoute(){const S=route.filter(q=>q.p).map(q=>q.p);if(!S.length)return draw();const a=S.map(p=>X(p.lo)),b=S.map(p=>Y(p.la)),m=Math.min,M=Math.max;V.x=(m(...a)+M(...a))/2;V.y=(m(...b)+M(...b))/2;V.s=m(W/(M(...a)-m(...a)+.12),H/(M(...b)-m(...b)+.12),fit()*6);draw()}
-$('stops').onchange=e=>{const i=+e.target.dataset.i;if(e.target.value==='new'){panel();openOwn(null,i);return}route[i]={p:e.target.value===''?null:P[e.target.value]};edited()};
-$('stops').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.up){const i=+b.dataset.up;[route[i-1],route[i]]=[route[i],route[i-1]]}else{route.splice(+b.dataset.del,1);if(!route.length)route=[{p:null}]}edited()};
-$('add').onclick=()=>{route.push({p:null});panel();$('stop'+(route.length-1)).focus()};
+const edited=()=>{route.forEach(q=>{q.done=false});trail=[];gone=0;heard=[];day=0;save();panel();fitRoute()};
+const own1=()=>{if(day){day=0;route=[{p:null}]}};
+function fitRoute(){let S=way();if(!S.length)S=P.filter(vis);const a=S.map(p=>X(p.lo)),b=S.map(p=>Y(p.la)),m=Math.min,M=Math.max;V.x=(m(...a)+M(...a))/2;V.y=(m(...b)+M(...b))/2;V.s=m(W/(M(...a)-m(...a)+.16),H/(M(...b)-m(...b)+.14),fit()*7);draw()}
+$('stops').onchange=e=>{own1();const i=+e.target.dataset.i;if(e.target.value==='new'){panel();openOwn(null,i);return}route[i]={p:e.target.value===''?null:P[e.target.value]};edited()};
+$('stops').onclick=e=>{const b=e.target.closest('button');if(!b)return;own1();if(b.dataset.up){const i=+b.dataset.up;[route[i-1],route[i]]=[route[i],route[i-1]]}else{route.splice(+b.dataset.del,1);if(!route.length)route=[{p:null}]}edited()};
+$('add').onclick=()=>{own1();route.push({p:null});panel();$('stop'+(route.length-1)).focus()};
 $('clear').onclick=()=>{route=[{p:null},{p:null},{p:null}];edited()};
 $('skip').onclick=()=>{const q=nextStop();if(q){q.done=true;save();if(nextStop())panel();else finish()}};
-$('put').onclick=()=>{const e=route.find(q=>!q.p);if(e)e.p=sel;else if(route.length<10)route.push({p:sel});else return;save();panel();show(sel)};
-$('more').onclick=()=>{full=true;show(sel)};
 /* Καρτέλα: τι θα ακούσεις */
 // 2η και 3η ημέρα: στάσεις με άλλο νόημα από την 1η (επιστροφή στη Σητεία, καφές στον Άγιο Νικόλαο, τέλος στο Ηράκλειο)
 const has=n=>route.some(q=>q.p?.n===n);
-function backTo(p){const S=route.filter(q=>q.p);if(!p||!S.some(q=>q.p===p))return'';
- if(p.n==='Σητεία'&&S.at(-1).p===p&&has('Μονή Τοπλού'))return'Επιστροφή στη Σητεία.';
- if(has('Μονή Καψά')){if(p.n==='Ηράκλειο'&&S.at(-1).p===p)return'Τέλος της εκδρομής.'}return''}
-// στον γυρισμό δεν ξαναλέει όσα ειπώθηκαν στον πηγαιμό
-const muted=p=>!!backTo(p)||has('Μονή Καψά')&&!has(p.n)&&(p.n==='Σητεία'||p.n==='Βασιλική Ιεράπετρας'||p.la>35.09&&p.lo<25.87);
-const dayNo=()=>has('Μονή Καψά')?3:has('Μονή Τοπλού')&&route.filter(q=>q.p).at(-1)?.p.n==='Σητεία'?2:0;
+const backTo=p=>day===2&&p.n==='Σητεία'?'Επιστροφή στη Σητεία.':day===3&&p.n==='Ηράκλειο'?'Τέλος της εκδρομής.':'';
+// κάθε ημέρα λέει μόνο τα δικά της μέρη
+const muted=p=>!!day&&(!TRIP[day].see.includes(p.n)||!!backTo(p));
 let dayOn=0;
-function applyDay(){const d=dayNo();if(d===dayOn)return;for(const p of P)if(p.was){Object.assign(p,p.was);delete p.was}
- dayOn=d;for(const n in ONLY[d]||{}){const p=P.find(p=>p.n===n),[k,text,la,lo,r]=ONLY[d][n];p.was={k:p.k,text:p.text,g:p.g,rec:p.rec,la:p.la,lo:p.lo,r:p.r};Object.assign(p,{k,text,g:'',rec:1},la?{la,lo,r}:{})}if(sel)show(sel)}
+function applyDay(){const d=day;if(d===dayOn)return;for(const p of P)if(p.was){Object.assign(p,p.was);delete p.was}
+ dayOn=d;for(const n in ONLY[d]||{}){const p=by(n),[k,text,la,lo,r]=ONLY[d][n];p.was={k:p.k,text:p.text,g:p.g,rec:p.rec,la:p.la,lo:p.lo,r:p.r};Object.assign(p,{k,text,g:'',rec:1},la?{la,lo,r}:{})}}
 const recall=()=>{told.clear();for(const h of heard){const p=P.find(p=>p.n===h.n);if(p)told.add(p.i)}};
 function log(p,stop=0){const o=heard.find(h=>h.n===p.n);if(o){if(stop)o.stop=stop;return}
- heard.push({n:p.n,stop,on:$('auto').checked&&aud(p),t:new Date().toLocaleTimeString('el',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'})});save()}
+ heard.push({n:p.n,stop,on:aud(p),t:new Date().toLocaleTimeString('el',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'})});save()}
 // Μέρη κοντά στην ευθεία ανάμεσα στις στάσεις που απομένουν, με τη σειρά που τα συναντάς
 // ο δρόμος Ηράκλειο, Σητεία ακολουθεί την ακτή, όχι την ευθεία
 const ROAD=[[25.16,35.336],[25.2,35.332],[25.2556,35.33],[25.3135,35.328],[25.3341,35.3259],[25.389,35.314],[25.4329,35.293],[25.4629,35.284],[25.4924,35.29],[25.5412,35.2848],[25.5641,35.274],[25.5828,35.2693],[25.6042,35.2563],[25.6233,35.2495],[25.64,35.2465],[25.71,35.195],[25.7108,35.1653],[25.736,35.1235],[25.7927,35.1093],[25.8056,35.1095],[25.8595,35.122],[25.8804,35.1549],[25.8995,35.1402],[25.9233,35.1546],[25.9473,35.1663],[25.9714,35.1581],[25.9881,35.1673],[26.003,35.186],[26.0385,35.1783]].map(([lo,la])=>({lo,la}));
@@ -518,7 +492,10 @@ const onRoad=o=>o.lo>26.05?o.la>35.09:ROAD.some(r=>km(r,o)<4);
 const pts=a=>a.map(([lo,la])=>({lo,la})),S1=pts([[26.0964,35.1785],[26.0905,35.14],[26.0585,35.103],[26.0718,35.0932],[26.0459,35.0744],[26.005,35.032]]),S2=pts([[25.9723,35.0372],[25.9469,35.0339],[25.8902,35.0273],[25.8578,35.0199],[25.831,35.0176]]),S3=pts([[25.7942,35.0574],[25.8061,35.0864],[25.8056,35.1095],[25.7927,35.1093],[25.736,35.1235],[25.7108,35.1653]]);
 const via=(a,b)=>{if(b.n==='Μονή Καψά'&&a.la>35.05)return S1.filter(o=>o.la<a.la+.005);if(a.lo>25.75&&a.la<35.05&&b.n==='Ιεράπετρα')return S2.filter(o=>o.lo<a.lo);if(a.lo<25.82&&a.la<35.1&&b.n==='Άγιος Νικόλαος')return S3.filter(o=>o.la>a.la);
  if(!onRoad(a)||!onRoad(b))return[];const w=a.lo<b.lo?a:b,e=w===a?b:a,L=ROAD.filter(o=>o.lo>w.lo+.008&&o.lo<e.lo-.008);return w===a?L:[...L].reverse()};
-function ahead(){const S=route.filter(q=>q.p&&!q.done),out=new Map(),was=new Set(heard.map(h=>h.n));
+function ahead(){
+ if(day){const L=TRIP[day].see,m=Math.max(-1,...heard.map(h=>L.indexOf(h.n))),on=begun();
+  return L.map(by).map((p,i)=>({p,i,q:route.find(q=>q.p===p)})).filter(({p,i,q})=>q?!q.done:i>m&&aud(p)).map(({p,q})=>({p,at:on?km(pos,p):null,stop:q?route.indexOf(q)+1:0}))}
+ const S=route.filter(q=>q.p&&!q.done),out=new Map(),was=new Set(heard.map(h=>h.n));
  if(!S.length)return route.some(q=>q.p)||!pos?[]:near().filter(({p,d})=>d<20&&!was.has(p.n)).slice(0,12).map(({p,d})=>({p,at:d,maybe:d>p.r}));
  let a=pos||S[0].p,run=0;const xy=o=>[o.lo*K*111.2,o.la*111.2];
  for(const q of S){for(const b of[...via(a,q.p),q.p]){const A=xy(a),B=xy(b),dx=B[0]-A[0],dy=B[1]-A[1],L=Math.hypot(dx,dy);
@@ -528,27 +505,24 @@ function ahead(){const S=route.filter(q=>q.p&&!q.done),out=new Map(),was=new Set
   out.set(q.p,{p:q.p,at:run,stop:route.indexOf(q)+1})}
  return[...out.values()].filter(o=>o.stop||!muted(o.p)).sort((x,y)=>x.at-y.at)}
 let shown='';
-function script(){const live=started||moving();let h='',n=0;
- if(live){const N=ahead();n=N.filter(o=>aud(o.p)).length;
-  const li=(p,name,c,top,go)=>`<li class="${c}"><small>${top}</small><b>${esc(name)}</b>${p?.text?`<p>${backTo(p)||(c.includes('stop')?whole(p):p.text)}</p>`:''}${p&&go&&aud(p)?`<button class="alt" data-i="${p.i}">Άκουσέ το</button>`:''}</li>`;
-  h=heard.map(o=>li(P.find(p=>p.n===o.n),o.n,'past'+(o.stop?' stop':''),(o.stop?ord(o.stop-1)+' στάση, ':'')+(o.on?'ακούστηκε ':'πέρασες ')+esc(String(o.t)))).join('')+
-   N.map(o=>li(o.p,o.p.n,o.stop?'stop':'',(o.stop?ord(o.stop-1)+' στάση':o.maybe?'Αν περάσεις κοντά':'Στη διαδρομή')+', σε '+dist(o.at)+(aud(o.p)?'':', μόνο κείμενο'),1)).join('')}
- $('hint').textContent=!live?'Πάτησε «Ξεκίνα» στην καρτέλα «Διαδρομή» για να δεις εδώ, με τη σειρά, τα μέρη που θα αναφέρει η εφαρμογή.':
-  ($('auto').checked?'':'Η αυτόματη ξενάγηση είναι κλειστή, οπότε δεν θα ακουστούν μόνα τους. ')+(n?'Τα μέρη με τη σειρά που θα τα συναντήσεις. Όσα γράφουν «μόνο κείμενο» δεν έχουν ακόμη ηχογράφηση. Είναι πρόβλεψη με βάση την ευθεία ανάμεσα στις στάσεις: ο δρόμος που θα πάρεις μπορεί να την αλλάξει.':moving()&&!pos?'Ψάχνω τη θέση σου.':heard.length?'Αυτά ανέφερε η εφαρμογή σε αυτή τη διαδρομή.':'Δεν υπάρχει κοντινό μέρος για να αναφέρει.');
- $('t2').textContent='Τι θα ακούσεις'+(n?` (${n})`:'');if(h!==shown){shown=h;$('script').innerHTML=h}}
-$('script').onclick=e=>{const b=e.target.closest('button');if(b){unlock();say(P[b.dataset.i])}};
-const tab=n=>{for(const i of[1,2]){$('t'+i).setAttribute('aria-selected',i===n);$('t'+i).tabIndex=i===n?0:-1;$('p'+i).hidden=i!==n}$('lst').hidden=n!==1};
-$('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);
-$('tabs').onkeydown=e=>{if(/^Arrow(Left|Right)$/.test(e.key)){const n=$('p1').hidden?1:2;tab(n);$('t'+n).focus()}};
+function script(){const N=ahead(),L=[...(day?[{n:TRIP[day].start,past:1,s:'αφετηρία'}]:[]),...heard.map(o=>({n:o.n,p:by(o.n),stop:o.stop,past:1,s:(o.stop?ord(o.stop-1)+' στάση, ':'')+(o.on?'ακούστηκε ':'πέρασες ')+o.t})),
+  ...N.map(o=>({n:o.p.n,p:o.p,stop:o.stop,s:[o.stop?ord(o.stop-1)+' στάση':'',o.at==null?'':(o.maybe?'αν περάσεις κοντά, ':'')+'σε '+dist(o.at),aud(o.p)?'':'μόνο κείμενο'].filter(Boolean).join(', ')}))];
+ const key=L.map(o=>o.n+(o.past||'')).join();
+ // η λίστα ξαναγράφεται μόνο όταν αλλάζουν τα μέρη, για να μη χάνονται τα πατήματα
+ if(key!==shown){const open=new Set([...document.querySelectorAll('#script details[open]')].map(d=>d.dataset.n));shown=key;
+  $('script').innerHTML=L.map(o=>`<li class="${o.past?'past':''}${o.stop?' stop':''}"><details data-n="${esc(o.n)}" ${open.has(o.n)?'open':''}><summary><b>${o.p&&backTo(o.p)&&day===2?'Επιστροφή στη Σητεία':esc(o.n)}</b><small></small></summary>${o.p?.text?`<p>${backTo(o.p)||whole(o.p)}</p>`:''}</details>${o.p&&aud(o.p)?`<button class="alt" data-i="${o.p.i}" aria-label="Άκουσε: ${esc(o.n)}"><svg width="18" height="20" fill="currentColor" aria-hidden="true"><path d="M2 1l15 9-15 9z"/></svg></button>`:''}</li>`).join('')}
+ document.querySelectorAll('#script small').forEach((e,i)=>{if(e.textContent!==L[i].s)e.textContent=L[i].s})}
+$('script').onclick=e=>{const b=e.target.closest('button');if(b){unlock();const p=P[b.dataset.i];hush();show(p);say(p)}};
 
 /* Δικά μου μέρη */
 const addOwn=o=>{const near=P.filter(p=>!p.own).sort((a,b)=>km(o,a)-km(o,b))[0],p={i:P.length,n:String(o.n).slice(0,40),reg:near.reg,kind:'Δικό μου μέρος',la:+o.la,lo:+o.lo,r:.3,text:'',g:'',facts:[],own:1};P.push(p);return p};
 const mineAll=()=>P.filter(p=>p.own).map(({n,la,lo})=>({n,la,lo}));
 const keep=()=>{try{localStorage.setItem('crete-own',JSON.stringify(mineAll()))}catch{$('note').textContent='Ο browser δεν επιτρέπει αποθήκευση, οπότε το μέρος θα χαθεί όταν κλείσεις τη σελίδα.'}};
 const ownMsg=t=>{$('ownp').textContent=t||(pick?'Η θέση ορίστηκε. Άγγιξε αλλού στον χάρτη για να την αλλάξεις.':'Άγγιξε τον χάρτη στο σημείο που θέλεις.')};
-function openOwn(p,i=-1){tab(1);editing=p;slot=i;pick=p?{la:p.la,lo:p.lo}:null;$('own').hidden=false;$('ownh').textContent=p?'Αλλαγή δικού μου μέρους':'Νέο δικό μου μέρος';$('ownn').value=p?p.n:'';$('owng').hidden=framed;ownMsg();draw();document.querySelector('.top').scrollIntoView()}
+function openOwn(p,i=-1){$('other').open=true;editing=p;slot=i;pick=p?{la:p.la,lo:p.lo}:null;$('own').hidden=false;$('ownh').textContent=p?'Αλλαγή δικού μου μέρους':'Νέο δικό μου μέρος';$('ownn').value=p?p.n:'';$('owng').hidden=framed;ownMsg();draw();document.querySelector('.top').scrollIntoView()}
 const closeOwn=()=>{$('own').hidden=true;pick=editing=null;slot=-1;draw()};
-$('mine').onclick=()=>openOwn(null);$('ownx').onclick=closeOwn;$('ren').onclick=()=>openOwn(sel);
+$('mine').onclick=()=>openOwn(null);$('ownx').onclick=closeOwn;
+$('ownlist').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.ren)return openOwn(P[b.dataset.ren]);if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Σίγουρα διαγραφή;';return}drop(P[b.dataset.rm])};
 $('owng').onclick=()=>{if(!navigator.geolocation||!isSecureContext)return ownMsg('Το GPS θέλει διεύθυνση https. Άγγιξε τον χάρτη.');ownMsg('Ψάχνω τη θέση σου.');
  navigator.geolocation.getCurrentPosition(g=>{if($('own').hidden)return;pick={la:g.coords.latitude,lo:g.coords.longitude};look(pick,5);ownMsg(`Η θέση σου ορίστηκε, με ακρίβεια περίπου ${Math.round(g.coords.accuracy)} μ.`)},()=>ownMsg('Δεν βρήκα τη θέση σου. Άγγιξε τον χάρτη.'),{enableHighAccuracy:true,timeout:20000})};
 $('own').onsubmit=e=>{e.preventDefault();const n=$('ownn').value.trim().replace(/\s+/g,' ');
@@ -558,41 +532,35 @@ $('own').onsubmit=e=>{e.preventDefault();const n=$('ownn').value.trim().replace(
  let p=editing;const i=slot;if(p){heard.forEach(h=>{if(h.n===p.n)h.n=n});Object.assign(p,{n,la:pick.la,lo:pick.lo});p.reg=P.filter(q=>!q.own).sort((a,b)=>km(p,a)-km(p,b))[0].reg}else p=addOwn({n,...pick});
  keep();$('own').hidden=true;pick=editing=null;slot=-1;
  if(i>=0&&route[i]&&!moving()){route[i]={p};edited()}else{save();panel()}
- $('note').textContent='Αποθηκεύτηκε: '+n;show(p);rows()};
-$('del').onclick=()=>{const p=sel;if(!p?.own)return;if($('del').dataset.sure!==p.n){$('del').dataset.sure=p.n;$('del').textContent='Σίγουρα διαγραφή;';return}
- route.forEach(q=>{if(q.p===p)q.p=null,q.done=false});P.splice(P.indexOf(p),1);P.forEach((q,i)=>q.i=i);told.clear();if(last===p)last=null;keep();save();if(!$('own').hidden)closeOwn();
- if(moving()&&!nextStop()&&trail.length&&route.some(q=>q.p))finish();panel();show(pos?near()[0].p:P[0]);rows();$('note').textContent='Διαγράφηκε: '+p.n};
-function finish(){stopRide();stopGps();panel();$('note').textContent='Η διαδρομή ολοκληρώθηκε.'}
+ $('note').textContent='Αποθηκεύτηκε: '+n;look(p,5)};
+function drop(p){route.forEach(q=>{if(q.p===p)q.p=null,q.done=false});P.splice(P.indexOf(p),1);P.forEach((q,i)=>q.i=i);if(sel===p)sel=null;keep();save();if(!$('own').hidden)closeOwn();panel();draw();$('note').textContent='Διαγράφηκε: '+p.n}
+function finish(){stopRide();stopGps();panel();$('status').textContent='Η διαδρομή ολοκληρώθηκε.';$('note').textContent=''}
 let lock=null;const wake=async()=>{try{if(watch!=null&&document.visibilityState==='visible')lock=await navigator.wakeLock?.request('screen')}catch{}};
 document.addEventListener('visibilitychange',wake);
 function stopGps(){if(watch==null)return;navigator.geolocation.clearWatch(watch);watch=null;lock?.release?.();lock=null;panel()}
 function startGps(){if(!navigator.geolocation||!isSecureContext){$('note').textContent='Η τοποθεσία δουλεύει μόνο όταν η εφαρμογή ανοίγει από διεύθυνση https. ';return}
- last=undefined;recall();first=false;$('status').textContent='Ψάχνω τη θέση σου.';
-  watch=navigator.geolocation.watchPosition(p=>{acc=p.coords.accuracy;$('note').textContent=`Ακρίβεια GPS: περίπου ${Math.round(acc)} μ. Κράτα την οθόνη ανοιχτή για να συνεχίζει η καταγραφή.`;setPos(p.coords.latitude,p.coords.longitude,'gps')},
-  e=>{$('note').textContent=e.code===1?'Δεν δόθηκε άδεια τοποθεσίας. Επίτρεψέ την για αυτή τη σελίδα στις ρυθμίσεις του browser.':'Δεν βρίσκω σήμα GPS. Δοκίμασε σε ανοιχτό χώρο.';if(e.code===1){stopGps();$('status').textContent='Χωρίς GPS.'}},
+ last=undefined;recall();$('status').textContent='Ψάχνω τη θέση σου.';
+  watch=navigator.geolocation.watchPosition(p=>{acc=p.coords.accuracy;$('note').textContent=`${acc>300?`Το GPS έχει ακόμη χαμηλή ακρίβεια, περίπου ${Math.round(acc)} μ.`:''}`;setPos(p.coords.latitude,p.coords.longitude,'gps')},
+  e=>{$('note').textContent=e.code===1?'Δεν δόθηκε άδεια τοποθεσίας. Επίτρεψέ την για αυτή τη σελίδα στις ρυθμίσεις του browser. Μέχρι τότε, πάτα το ▶ δίπλα σε κάθε μέρος.':'Δεν βρίσκω σήμα GPS. Δοκίμασε σε ανοιχτό χώρο.';if(e.code===1){stopGps();$('status').textContent='Χωρίς GPS.'}},
   {enableHighAccuracy:true,maximumAge:5000,timeout:30000});wake();panel()}
-$('go').onclick=()=>{unlock();pack1('t').then(()=>pack1('c')).then(()=>pack1('r')).catch(()=>{});if(moving()){stopRide();stopGps();hush();$('status').textContent='Σταμάτησε.';return}
- if(route.some(q=>q.p)&&!nextStop()){route.forEach(q=>{q.done=q.soon=false});trail=[];gone=0;heard=[]}
- if(!route.some(q=>q.p))heard=[];started=true;
- welcome();framed?startRide():startGps()};
+// ένα πάτημα: βάζει τη διαδρομή, καλωσορίζει και ξεκινά το GPS
+function begin(on){unlock();pack1('t').catch(()=>{});if(!on){route.forEach(q=>q.done=false);trail=[];gone=0;heard=[]}
+ live=true;sel=null;shown='';$('note').textContent='';save();panel();fitRoute();show(on&&heard.length?by(heard.at(-1).n)||null:null);if(!on)welcome();
+ scrollTo(0,0);framed?startRide():startGps()}
+$('days').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=+b.dataset.day;if(b.dataset.on)return begin(true);day=n;applyDay();route=TRIP[n].stops.map(n=>({p:by(n)}));begin(false)};
+$('go').onclick=()=>{if(!day&&route.some(q=>q.p))begin(false)};
+$('stop').onclick=()=>{stopRide();stopGps();hush();live=false;sel=null;$('status').textContent='Διάλεξε ημέρα και πάτα «Ξεκίνα».';$('note').textContent='';panel();fitRoute()};
 /* Προσομοίωση κίνησης, μόνο μέσα στο Claude όπου δεν υπάρχει GPS */
 function stopRide(){if(!riding)return;clearInterval(riding);riding=0;panel()}
-function startRide(){const S=route.filter(q=>q.p&&!q.done).map(q=>q.p);if(!S.length)return;
- let a=trail.length&&pos?pos:{la:S[0].la+.03,lo:S[0].lo},k=0,t=0,wait=0;acc=0;first=false;recall();last=undefined;
- const total=S.reduce((s,p,i)=>s+km(i?S[i-1]:a,p),0),stepKm=Math.max(.35,total/150);V.s=Math.max(V.s,fit()*4);
+function startRide(){const S=day?ahead().map(o=>o.p):route.filter(q=>q.p&&!q.done).map(q=>q.p);if(!S.length)return;
+ let a=trail.length?trail.at(-1):day?by(TRIP[day].start):{la:S[0].la+.03,lo:S[0].lo},k=0,wait=0;acc=0;recall();last=undefined;
+ const total=S.reduce((s,p,i)=>s+km(i?S[i-1]:a,p),0),stepKm=Math.max(.35,total/150);
  riding=setInterval(()=>{if(speaking&&wait++<500)return;wait=0;
   while(k<S.length&&route.some(q=>q.p===S[k]&&q.done))k++;
-  const b=S[k];if(!b)return finish();const d=km(a,b);
+  const b=S[k];if(!b)return finish();const d=km(a,b);if(d<=stepKm)k++;
   a=d<=stepKm?{la:b.la,lo:b.lo}:{la:a.la+(b.la-a.la)*stepKm/d,lo:a.lo+(b.lo-a.lo)*stepKm/d};setPos(a.la,a.lo,'ride')},300);panel()}
 
-/* Λίστα */
 const plain=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ς/g,'σ');
-$('kind').insertAdjacentHTML('beforeend',[...new Set(P.map(p=>p.kind))].sort((a,b)=>a.localeCompare(b,'el')).map(k=>`<option>${k}</option>`).join(''));
-function rows(){const q=plain($('q').value.trim()),L=(pos?near():P.map(p=>({p,d:null}))).filter(({p})=>(!q||plain(p.n+' '+p.text).includes(q))&&(!$('reg').value||p.reg===$('reg').value)&&(!$('kind').value||p.kind===$('kind').value));
- $('rows').innerHTML=L.map(({p,d})=>`<li><button data-i="${p.i}"><b>${esc(p.n)}</b><small>${p.kind}, ${p.reg}${seen[p.n]?' <span class="seen">Το επισκέφτηκες</span>':''}</small><i>${d!=null?dist(d):''}</i></button></li>`).join('')||'<li>Δεν βρέθηκε μέρος. Δοκίμασε άλλη λέξη ή φίλτρο.</li>'}
-for(const id of['q','reg','kind'])$(id).addEventListener('input',rows);
-$('rows').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=P[b.dataset.i];show(p);look(p,5);document.querySelector('.top').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
-
 /* Πρόγραμμα tour από URL ή κείμενο */
 // ρίζες ονομάτων χωρίς τόνους, ελληνικά και λατινικά. Το ~ στο τέλος δέχεται κατάληξη
 const KEYS={'Κνωσός':'κνωσ~|κνωσσ~|knoss?os','Φαιστός':'φαιστ~|phaistos|festos|phaestos','Ανάκτορο Μαλίων':'ανακτορ~ (?:των )?μαλιων|malia palace|palace of malia','Γόρτυνα':'γορτυν~|gortyna?|gortys','Αγία Τριάδα Μεσαράς':'αγια~ τριαδα~ μεσαρασ','Τύλισος':'τυλισ~|tyliss?os','Ηράκλειο':'ηρακλει~|heraklion|iraklio|iraklion','Αρχαιολογικό Μουσείο Ηρακλείου':'(?:αρχαιολογικ~ )?μουσει~ (?:του )?ηρακλειου|(?:heraklion )?archaeological museum(?: of heraklion)?|heraklion museum','Κούλες':'κουλε~|koules','Αρχάνες':'αρχαν~|archanes','Μάταλα':'ματαλ~|matala','Κομμός':'κομμο~|kommos','Χερσόνησος':'(?:λιμεν~ )?χερσονησ~|hersonissos|chersonissos','Χανιά':'χανι~|chania|hania','Παλιό λιμάνι Χανίων':'(?:παλι~ |ενετικ~ |βενετσιανικ~ )+λιμαν~ (?:των )?χανιων|(?:old |venetian )+(?:harbou?r|port) of chania|chania (?:old |venetian )+(?:harbou?r|port)','Μπάλος':'μπαλο~|balos','Ήμερη Γραμβούσα':'(?:ημερ~ )?γραμβουσ~|gramvouss?a','Φαλάσαρνα':'φαλασαρν~|falass?arna','Ελαφονήσι':'ελαφονησ~|elafoniss?i','Φαράγγι Σαμαριάς, Ξυλόσκαλο':'(?:φαραγγ~ (?:τησ )?)?σαμαρι~|ξυλοσκαλ~|samaria(?: gorge)?','Αγία Ρουμέλη':'αγια~ ρουμελη~|agia roumeli','Λουτρό':'λουτρο|λουτρου|loutro','Χώρα Σφακίων':'(?:χωρα~ )?σφακι~|(?:hora |chora )?sfakion|sfakia','Φραγκοκάστελλο':'φραγκοκαστελ~|frangokastell?o','Παλαιόχωρα':'παλαιοχωρ~|pal[ae]*iochora|paleochora','Κίσσαμος':'κισ+αμ~|καστελ+ι κισ+αμου|kiss?amos','Πολυρρήνια':'πολυρρηνι~|polyrr?h?enia','Μάλεμε':'μαλεμε|maleme','Απτέρα':'απτερα~|aptera','Αγία Τριάδα Τζαγκαρόλων':'(?:αγια~ τριαδα~ )?(?:των )?τζαγκαρολων|agia triada(?: tzagarolon)?','Λίμνη Κουρνά':'(?:λιμνη~ )?κουρνα|(?:lake )?kournas','Γαύδος':'γαυδο~|gavdos','Ρέθυμνο':'ρεθυμν~|rethymnon?|rethimno','Φορτέτζα Ρεθύμνου':'φορτετζα~|fortezza','Μονή Αρκαδίου':'(?:μον~ )?αρκαδι~|arkadi(?: monastery)?','Αρχαία Ελεύθερνα':'(?:αρχαι~ )?ελευθερνα~|eleuth?erna|eleftherna','Πρέβελη':'(?:μον~ |παραλι~ )?πρεβελη~|preveli','Πλακιάς':'πλακια~|plakias','Σπήλι':'σπηλι|σπηλιου|spili','Αργυρούπολη':'αργυρουπολ~|argiroupolis?|argyroupolis?','Αγία Γαλήνη':'αγια~ γαληνη~|agia galini','Ανώγεια':'ανωγει~|anogeia|anogia','Ζώμινθος':'ζωμινθ~|zominthos','Ιδαίον Άντρο':'ιδαι~ αντρ~|ideon andron|idaean cave','Κορυφή Ψηλορείτη':'(?:κορυφη~ )?ψηλορειτη~|psiloritis','Σπήλαιο Μελιδονίου':'(?:σπηλαι~ )?μελιδον~|melidoni(?: cave)?','Άγιος Νικόλαος':'αγι~ νικολα~|agios nikolaos|aghios nikolaos','Σπιναλόγκα':'σπιναλογκα~|spinalonga','Ελούντα':'ελουντα~|elounda','Κριτσά':'κριτσα~|kritsa','Λατώ':'λατω|lato','Γουρνιά':'γουρνια|γουρνιων|gournia','Μόχλος':'μοχλο~|mochlos','Δικταίον Άντρο':'δικταιο~ αντρ~|σπηλαι~ (?:του )?ψυχρου|ψυχρο|psychro(?: cave)?|dikt[ae]*on (?:cave|andron)','Οροπέδιο Λασιθίου':'οροπεδι~ (?:του )?λασιθιου|lass?ithi plateau','Ιεράπετρα':'ιεραπετρα~|ierapetra','Χρυσή, Γαϊδουρονήσι':'(?:νησι |νησοσ )χρυση~|γαιδουρονησι|chriss?i(?: island)?|chryss?i(?: island)?','Σητεία':'σητεια~|sitia','Μονή Τοπλού':'(?:μον~ )?τοπλου|toplou','Βάι':'βαι|vai','Ανάκτορο Ζάκρου':'(?:ανακτορ~ (?:τησ )?|κατω )?ζακρο~|zakros','Βρύσες':'βρυσεσ|βρυσων|vryss?es','Σούδα':'σουδα~|souda','Μουρνιές':'μουρνιεσ|mournies','Κολυμπάρι':'κολυμ[πβ]αρι~|kolymvari|kolymbari','Καλύβες':'καλυβεσ|kalyves|kalives','Γαλατάς':'γαλατασ|galatas','Αγία Μαρίνα':'αγια~ μαρινα~|agia marina','Γεωργιούπολη':'γεωργιουπολ~|georgioupolis?','Σούγια':'σουγια~|sougia','Κάντανος':'κανταν~|kandanos|kantanos','Ζωνιανά':'ζωνιαν~|zoniana','Πάνορμο':'πανορμο~|panormos?','Ατσιπόπουλο':'ατσιποπουλ~|atsipopoulo','Ζαρός':'ζαρο~|zaros','Γέργερη':'γεργερη~|gergeri','Τυμπάκι':'τυμπακι~|tymbaki|timbaki','Θραψανό':'θραψανο~|thrapsano','Σταλίδα':'σταλιδα~|stalis|stalida','Σκαλάνι':'σκαλανι~|skalani','Μοχός':'μοχο~|mochos','Μοίρες':'μοιρεσ|μοιρων|moires|mires','Μάλια':'μαλια|μαλιων|malia','Κρουσώνας':'κρουσωνα~|krousonas','Κοκκίνη Χάνι':'κοκκινη χανι|kokkini hani','Καστέλλι Πεδιάδας':'καστελ+ι~ πεδιαδ~','Γούρνες':'γουρνεσ|gournes|cretaquarium','Γάζι':'γαζι|gazi','Κάτω Γούβες':'(?:κατω )?γουβεσ|gouves','Άγιοι Δέκα':'αγι~ δεκα|agioi deka','Αγία Βαρβάρα':'αγια~ βαρβαρα~|agia varvara','Αρκαλοχώρι':'αρκαλοχωρι~|arkalochori','Λέντας':'λεντα~|lentas','Σίσι':'σισι|sis+i','Μίλατος':'μιλατο~|milatos','Νεάπολη':'νεαπολη~|neapoli','Παλαίκαστρο':'παλαικαστρο~|palekastro|palaikastro','Παχειά Άμμος':'παχει?α~ αμμο~|pachia ammos','Μύρτος':'μυρτο~|myrtos','Κάβο Σίδερο':'(?:ακρωτηρι~ )?(?:καβο~|καβοσ|ακρωτηρι~) σιδερο~|(?:cavo|kavo|cape) sidero[s]?','Ίτανος':'(?:αρχαια~ )?ιταν[οό]~|ερημουπολ~|itanos','Άγιος Γεώργιος Σεληνάρι':'(?:αγι~ γεωργι~ )?(?:στο )?σελ+[ηι]ναρ~|selinari','Πετράς Σητείας':'πετρα σητειασ|πετρασ σητειασ|petras','Πραισός':'πραισο~|praiss?os','Μονή Φανερωμένης':'(?:μον~ )?φανερωμεν~|faneromeni','Μονή Καψά':'(?:μον~ )?καψα|kapsa','Φαράγγι Χα':'φαραγγ~ (?:του )?χα|ha gorge','Αζοριάς και η αρχαία ελιά':'αζορια~|azorias?','Δρήρος':'δρηρο~|dreros','Ρουσσόλακκος και παραλία Χιόνα':'ρουσ+ολακ+ο~|χιονα|roussolakkos','Τρυπητός':'τρυπητοσ|trypitos','Κουφονήσι':'κουφονησι~|koufonisi','Πλάκα':'πλακα|plaka','Ίστρο':'ιστρο~|istron?','Καβούσι':'καβουσι~|kavous+i','Λάστρος':'λαστρο~|lastros','Τουρλωτή':'τουρλωτη~|tourloti','Μέσα Μουλιανά':'μεσα μουλιαν~','Έξω Μουλιανά':'(?:εξω )?μουλιαν~|mouliana','Χαμαίζι':'χαμ(?:αι|ε)ζι~|chamezi|hamezi','Αγία Φωτιά Σητείας':'αγια~ φωτια~|agia fotia','Ξερόκαμπος':'ξεροκαμπο~|xerokampos','Μακρύς Γιαλός':'μακρυ~ γιαλο~|makri?ygialos|makrigialos','Τζερμιάδο':'τζερμιαδ~|tzermiado','Βραχάσι':'βραχασι~|vrach?asi','Πισκοκέφαλο':'πισκοκεφαλ~|piskokefalo','Λιθίνες':'λιθιν~','Κουτσουράς':'κουτσουρα~|koutsouras','Νέα Αλικαρνασσός':'νεα~ αλικαρνασ+ο~','Καρτερός':'καρτερο~|karteros','Αμνισός':'αμνισ+ο~|amnis+os','Αποσελέμης':'αποσελεμη~','Κουτουλουφάρι':'κουτουλουφαρι~|koutouloufari','Λατσίδα':'λατσιδα~|latsida','Νικηθιανός':'νικηθιανο~','Αμμουδάρα Αγίου Νικολάου':'αμ+ουδαρα~ αγιου νικολαου','Πλάτανος':'πλατανοσ λασιθιου','Μονή Κρεμαστών':'(?:μον~ )?κρεμαστ~|kremast[aon]+','Καλαμαύκα':'καλαμα[υφ]κα~|kalamafka'};
@@ -660,30 +628,26 @@ function pasted(){const t=$('ttext').value.trim();if(!t){$('tmsg').textContent='
  if(/^https?:\/\/\S+$/i.test(t)){$('ttext').value='';$('turl').value=t;if(!framed)return readTour();$('tmsg').textContent='Μέσα στο Claude δεν ανοίγουν άλλες σελίδες.';return}
  usePlan(t);keepTour();$('tour').scrollIntoView()}
 $('tpaste').onclick=pasted;$('ttext').addEventListener('paste',()=>setTimeout(pasted));
-$('tplay').onclick=()=>{if(!moving())$('go').click();$('tplay').hidden=true;tab(2)};
+$('tplay').onclick=()=>{$('tplay').hidden=true;$('go').click()};
 // η εκδρομή στο Κάβο Σίδερο, με τις κλασικές στάσεις του δρόμου. Αλλάζουν ελεύθερα παρακάτω
 const ready=(title,names)=>()=>{if(moving()){$('tmsg').textContent='Σταμάτα πρώτα την ξενάγηση για να αλλάξει η διαδρομή.';return}
  route=names.map(n=>({p:P.find(p=>p.n===n)}));$('tday').hidden=$('tstart').hidden=true;plan=null;edited();$('tplay').hidden=false;$('tmsg').textContent=title+': '+names.join(', ')+'. Άλλαξε τις στάσεις παρακάτω, αν χρειάζεται.'};
-$('tday1').onclick=ready('1η ημέρα',['Άγιος Γεώργιος Σεληνάρι','Μονή Κρεμαστών','Σητεία']);
-$('tday2').onclick=ready('2η ημέρα',['Μονή Τοπλού','Παλαίκαστρο','Σητεία']);
-$('tday3').onclick=ready('3η ημέρα',['Μονή Καψά','Ιεράπετρα','Άγιος Νικόλαος','Ηράκλειο']);
 $('tcavo').onclick=ready('Διαδρομή για Κάβο Σίδερο',['Άγιος Γεώργιος Σεληνάρι','Σητεία','Μονή Τοπλού','Βάι','Ίτανος','Κάβο Σίδερο']);
 $('tpick').onchange=e=>{if(!moving())pickDay(+e.target.value)};
 $('tfirst').onchange=e=>{if(e.target.value&&planText){usePlan(planText,e.target.value);keepTour()}};
 
 /* Εκκίνηση */
-function start(d){d=d||{};if(d.q)$('q').value=d.q;if(d.reg)$('reg').value=d.reg;if(d.kind)$('kind').value=d.kind;if(d.auto===false)$('auto').checked=false;
+function start(d){d=d||{};
  let mineIn=d.own;if(!mineIn)try{mineIn=JSON.parse(localStorage.getItem('crete-own'))}catch{}
  if(Array.isArray(mineIn))for(const o of mineIn)if(o&&o.n&&isFinite(o.la)&&isFinite(o.lo)&&!P.some(p=>p.n===o.n))addOwn(o);
  unpack(d.route);if(!framed&&!d.route)try{unpack(JSON.parse(localStorage.getItem('crete-route')))}catch{}
- if(framed){$('turl').disabled=$('tgo').disabled=true;$('tlive').hidden=false;$('tour').querySelector('details').open=true;$('tmsg').textContent='Μέσα στο Claude δεν ανοίγουν διευθύνσεις tour. Χρησιμοποίησε την κανονική εφαρμογή ή επικόλλησε το πρόγραμμα παρακάτω.';if(!d.route)route=['Κνωσός','Αρχάνες','Φαιστός'].map(n=>({p:P.find(p=>p.n===n)}));$('note').textContent='Παράδειγμα διαδρομής, χωρίς GPS: η κίνηση εδώ είναι προσομοίωση. Άλλαξε τις στάσεις όπως θέλεις.';setPos(d.la||35.298,d.lo||25.163,'demo')}
- else{show(P[0]);rows();$('status').textContent='Βάλε το URL του tour ή διάλεξε στάσεις.';first=false}
- panel();
+ if(framed){$('turl').disabled=$('tgo').disabled=true;$('tlive').hidden=false;$('tour').querySelector('details').open=true;$('tmsg').textContent='Μέσα στο Claude δεν ανοίγουν διευθύνσεις tour. Χρησιμοποίησε την κανονική εφαρμογή ή επικόλλησε το πρόγραμμα παρακάτω.';$('note').textContent='Δοκιμή χωρίς GPS: εδώ η κίνηση είναι προσομοίωση.'}
+ pack1('t').catch(()=>{});panel();
  // αποθηκευμένο tour: αν άλλαξε η μέρα, φέρνει μόνο του τη νέα διαδρομή
  if(d.turl)$('turl').value=d.turl;if(d.ttext)$('ttext').value=d.ttext;
- if(!d.turl&&!d.ttext)try{const o=JSON.parse(localStorage.getItem('crete-tour'));if(o){$('turl').value=o.u||'';$('ttext').value=o.text||'';if(o.day!==iso(new Date())&&!moving()){if(o.u&&!framed)readTour().then(()=>{if(plan?.need&&o.first){usePlan(planText,o.first);keepTour()}});else if(o.text){usePlan(o.text,o.first);keepTour()}}}}catch{}
+ if(!d.turl&&!d.ttext&&!day)try{const o=JSON.parse(localStorage.getItem('crete-tour'));if(o){$('turl').value=o.u||'';$('ttext').value=o.text||'';if(o.day!==iso(new Date())&&!moving()){if(o.u&&!framed)readTour().then(()=>{if(plan?.need&&o.first){usePlan(planText,o.first);keepTour()}});else if(o.text){usePlan(o.text,o.first);keepTour()}}}}catch{}
  requestAnimationFrame(()=>requestAnimationFrame(fitRoute))}
-const hot=window.claude?.hot;hot?.snapshot?.(()=>({q:$('q').value,reg:$('reg').value,kind:$('kind').value,auto:$('auto').checked,la:pos?.la,lo:pos?.lo,route:pack(),own:mineAll(),turl:$('turl').value,ttext:$('ttext').value}));
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({route:pack(),own:mineAll(),turl:$('turl').value,ttext:$('ttext').value}));
 hot?.ready?hot.ready(start):start(hot?.data);
 }
 </script></body></html>
