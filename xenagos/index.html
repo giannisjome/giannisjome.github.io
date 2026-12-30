@@ -421,9 +421,11 @@ let ctx=null,node=null,speaking=false,job=0,stopNow=()=>{};
 const low=new Audio();low.loop=true;
 low.src=(()=>{const n=24000,b=new Uint8Array(44+n).fill(128),d=new DataView(b.buffer),t=(o,x)=>[...x].forEach((c,i)=>b[o+i]=c.charCodeAt());t(0,'RIFF');d.setUint32(4,36+n,true);t(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,8000,true);d.setUint32(28,8000,true);d.setUint16(32,1,true);d.setUint16(34,8,true);t(36,'data');d.setUint32(40,n,true);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))})();
 // μουσική μέσα στην εφαρμογή (YouTube ή αρχεία): παύση όσο μιλά ο ξεναγός, συνέχεια μετά
-let yt=null,songs=[],song=0,held=false,back=0;
-const playing=()=>songs.length?!$('mplay').paused:!!yt?.getPlayerState&&[1,3].includes(yt.getPlayerState());
-const music=on=>{if(songs.length)on?$('mplay').play().catch(()=>{}):$('mplay').pause();else on?yt?.playVideo?.():yt?.pauseVideo?.()};
+let yt=null,songs=[],song=0,held=false,back=0,want=false;
+const playing=()=>songs.length?!$('mplay').paused:!!yt&&want;
+const music=on=>{if(songs.length)on?$('mplay').play().catch(()=>{}):$('mplay').pause();else{
+ // στις διαφημίσεις του YouTube η κατάσταση δεν είναι «παίζει», γι' αυτό κρατάμε τι ζήτησε ο χρήστης και κλείνουμε και τον ήχο
+ want=on;if(on){yt?.unMute?.();yt?.playVideo?.()}else{if(held)yt?.mute?.();yt?.pauseVideo?.()}}};
 const duck=on=>{clearTimeout(back);
  if(on){if(playing()){held=true;music(false)}}else if(held)back=setTimeout(()=>{held=false;music(true);mbar()},900);
  setTimeout(mbar);
@@ -464,7 +466,7 @@ const mmsg=t=>{$('mmsg').textContent=t};
 const I=p=>`<svg width="18" height="18" fill="currentColor" aria-hidden="true"><path d="${p}"/></svg>`,PLAY='M3 1l13 8-13 8z',PAUSE='M3 1h4v16H3zM11 1h4v16h-4z';
 function mbar(){const on=playing()||held;$('mbar').hidden=!yt&&!songs.length;$('mname').textContent=held&&speaking?'Παύση, μιλά ο ξεναγός':title;$('mtog').innerHTML=I(on?PAUSE:PLAY);$('mtog').setAttribute('aria-label',on?'Παύση μουσικής':'Παίξε τη μουσική');$('mnext').hidden=!(songs.length>1||yt&&ytIds(cur)?.l)}
 function mrows(){$('mlist').innerHTML=(framed?[]:[...MIX,...mine]).map((o,i)=>`<li><button class="go${o.u===cur?' on':''}" data-i="${i}">${I(PLAY)}<span>${esc(o.n)}${o.s?`<small>${esc(o.s)}</small>`:''}</span></button>${i>=MIX.length?`<button class="rm" data-rm="${i-MIX.length}" aria-label="Αφαίρεση: ${esc(o.n)}">×</button>`:''}</li>`).join('')}
-const drop1=()=>{clearTimeout(back);clearTimeout(stuck);held=false;songs.forEach(f=>URL.revokeObjectURL(f.u));songs=[];cur=title='';$('mplay').pause();$('mplay').removeAttribute('src');$('mplay').hidden=true;try{yt?.destroy?.()}catch{}yt=null;$('mbox').hidden=true;$('mbox').innerHTML='<div id="ytp"></div>'};
+const drop1=()=>{clearTimeout(back);clearTimeout(stuck);held=false;songs.forEach(f=>URL.revokeObjectURL(f.u));songs=[];cur=title='';$('mplay').pause();$('mplay').removeAttribute('src');$('mplay').hidden=true;try{yt?.destroy?.()}catch{}yt=null;want=false;$('mbox').hidden=true;$('mbox').innerHTML='<div id="ytp"></div>'};
 function ytIds(t){try{const u=new URL(/^https?:/i.test(t)?t:'https://'+t);if(!/(^|\.)(youtube\.com|youtu\.be|youtube-nocookie\.com)$/.test(u.hostname))return null;const p=u.pathname.split('/').filter(Boolean),v=u.searchParams.get('v')||(u.hostname.endsWith('youtu.be')?p[0]:/^(shorts|live|embed)$/.test(p[0])?p[1]:''),l=u.searchParams.get('list');return/^[\w-]{11}$/.test(v||'')||/^[\w-]+$/.test(l||'')?{v:/^[\w-]{11}$/.test(v||'')?v:'',l:l&&/^[\w-]+$/.test(l)?l:''}:null}catch{return null}}
 let ytApi=null;const loadYt=()=>ytApi??=new Promise((ok,no)=>{const e=document.createElement('script');window.onYouTubeIframeAPIReady=()=>ok(window.YT);e.src='https://www.youtube.com/iframe_api';e.onerror=()=>{ytApi=null;no()};document.head.append(e)});
 const keepSongs=()=>{try{localStorage.setItem('crete-songs',JSON.stringify(mine))}catch{}};
@@ -474,12 +476,12 @@ async function setMusic(t,go){const x=ytIds(t);if(!x){mmsg('Βάλε έναν σ
  if(cur!==t)return;
  const bad=m=>{clearTimeout(stuck);mmsg(m)};
  yt=new Y.Player('ytp',{width:'100%',height:'100%',videoId:x.v||undefined,playerVars:{playsinline:1,rel:0,...(x.l?{listType:'playlist',list:x.l}:{})},events:{
-   onReady:()=>{if(cur!==t)return;mmsg(go?RULE:'Πάτα το play για να ξεκινήσει η μουσική.');if(go){if(speaking)held=true;else{yt.playVideo();stuck=setTimeout(()=>bad('Η μουσική δεν ξεκίνησε. Πάτα το play μέσα στο βίντεο ή δοκίμασε άλλο.'),8000)}}mbar()},
-   onStateChange:e=>{if(cur!==t)return;if(e.data===1){clearTimeout(stuck);if(speaking&&!held){held=true;yt.pauseVideo()}mmsg(RULE);const n=yt.getVideoData?.().title;if(n&&!MIX.some(o=>o.u===t))title=n;
+   onReady:()=>{if(cur!==t)return;mmsg(go?RULE:'Πάτα το play για να ξεκινήσει η μουσική.');if(go){if(speaking)held=true;else{music(true);stuck=setTimeout(()=>bad('Αν δεν ακούς μουσική, πάτα το play μέσα στο βίντεο ή δοκίμασε άλλο.'),25000)}}mbar()},
+   onStateChange:e=>{if(cur!==t)return;if(e.data===2&&!held)want=false;if(e.data===1){clearTimeout(stuck);want=true;if(speaking){held=true;music(false)}mmsg(RULE);const n=yt.getVideoData?.().title;if(n&&!MIX.some(o=>o.u===t))title=n;
       // μένει στη λίστα μόνο ό,τι έπαιξε πραγματικά
       if(own&&!mine.some(o=>o.u===t)){mine.unshift({u:t,n:n||title,s:x.l?'Λίστα YouTube':'YouTube'});mine.length=Math.min(mine.length,30);keepSongs();mrows()}
       try{localStorage.setItem('crete-music',t)}catch{}}
-     if(e.data===0&&!x.l)yt.playVideo();mbar()},
+     if(e.data===0&&!x.l)held?0:music(true);mbar()},
    onError:e=>{if(cur!==t)return;bad([101,150,153].includes(e.data)?'Αυτό το βίντεο δεν επιτρέπεται να παίξει εκτός YouTube. Δοκίμασε άλλο.':'Η μουσική δεν φορτώθηκε. Δοκίμασε άλλο σύνδεσμο.');if(x.l)setTimeout(()=>cur===t&&yt?.nextVideo?.(),1500)}}});mbar()}
 $('mform').onsubmit=e=>{e.preventDefault();unlock();setMusic($('murl').value.trim(),true).then(()=>{if(cur)$('murl').value=''})};
 $('mlist').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.rm){mine.splice(+b.dataset.rm,1);keepSongs();mrows();return}unlock();const o=[...MIX,...mine][b.dataset.i];if(o.u===cur&&yt)return $('mtog').click();setMusic(o.u,true);$('tabs').scrollIntoView()};
@@ -488,7 +490,7 @@ $('mfile').onchange=e=>{const F=[...e.target.files];if(!F.length)return;unlock()
 $('mplay').onended=()=>playSong(song+1);$('mplay').onerror=()=>{if(songs.length)mmsg('Αυτό το αρχείο δεν παίζει: '+songs[song].n)};
 $('mplay').onplay=()=>{if(speaking&&!held){held=true;$('mplay').pause()}mbar()};$('mplay').onpause=mbar;
 // παύση με το χέρι: δεν ξαναρχίζει μόνη της μετά την ξενάγηση
-$('mtog').onclick=()=>{unlock();if(held){clearTimeout(back);held=false}else if(playing())music(false);else if(speaking)held=true;else music(true);mbar()};
+$('mtog').onclick=()=>{unlock();if(held){clearTimeout(back);held=false;want=false}else if(playing())music(false);else if(speaking)held=true;else music(true);mbar()};
 $('mnext').onclick=()=>{if(songs.length)playSong(song+1);else yt?.nextVideo?.()};
 const tab=n=>{document.querySelector('main').dataset.tab=n;for(const i of[1,2]){$('t'+i).setAttribute('aria-selected',i===n);$('t'+i).tabIndex=i===n?0:-1}};
 $('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);
