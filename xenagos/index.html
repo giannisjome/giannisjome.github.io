@@ -36,7 +36,7 @@ h1{font-size:clamp(28px,6vw,40px)}
 #own{padding-block:20px;border-bottom:1px solid var(--line)}#own h2{font-size:26px;margin-bottom:12px}#own label{font-weight:600}#own input{display:block;width:100%;font-size:16px;min-height:46px;padding:8px 12px;margin-top:4px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}#ownp{margin-block:10px 14px}
 #tour{padding-block:20px;border-bottom:1px solid var(--line)}#tour h2{font-size:26px;margin-bottom:10px}#tour label{font-weight:600}
 .row{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:6px}.row input,.row select{flex:1 1 220px;font-size:16px;min-height:46px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}
-#tplay,#tlive,#tcavo,#tday1{margin-top:12px}#tlive a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
+#tplay,#tlive,#tcavo,#tday1,#tday2{margin-top:12px}#tlive a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
 #tmsg{margin-top:10px;font-weight:600}#tmsg:empty{display:none}#tour summary{padding-block:12px;cursor:pointer;color:var(--soft)}#ttext{display:block;width:100%;font:inherit;font-size:16px;padding:10px 12px;margin-bottom:8px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:inherit}
 .fine{font-size:14px;color:var(--soft);max-width:70ch;margin-top:4px}
 #route{padding-top:20px}#route h2{font-size:26px}
@@ -84,7 +84,7 @@ h1{font-size:clamp(28px,6vw,40px)}
 <p id="tmsg" role="status"></p><p id="tlive" hidden><a class="main" href="https://giannisjome.github.io/xenagos/" target="_blank" rel="noopener">Άνοιξε την κανονική εφαρμογή</a></p><button type="button" class="main" id="tplay" hidden>Ξεκίνα την ξενάγηση</button>
 <div class="row" id="tday" hidden><label for="tpick">Ημέρα</label><select id="tpick"></select></div>
 <div class="row" id="tstart" hidden><label for="tfirst">Πρώτη ημέρα του tour</label><input id="tfirst" type="date"></div>
-<button type="button" class="alt" id="tday1">Έτοιμη διαδρομή: 1η ημέρα, Σητεία</button> <button type="button" class="alt" id="tcavo">Έτοιμη διαδρομή: Κάβο Σίδερο</button>
+<button type="button" class="alt" id="tday1">Έτοιμη διαδρομή: 1η ημέρα, Σητεία</button> <button type="button" class="alt" id="tday2">Έτοιμη διαδρομή: 2η ημέρα, Μονή Τοπλού</button> <button type="button" class="alt" id="tcavo">Έτοιμη διαδρομή: Κάβο Σίδερο</button>
 <details><summary>Ή επικόλλησε το πρόγραμμα του tour</summary><textarea id="ttext" rows="6" aria-label="Κείμενο προγράμματος" placeholder="24/12/2026: Ηράκλειο, Κνωσός, Αρχάνες&#10;25/12/2026: Ρέθυμνο, Μονή Αρκαδίου"></textarea><button type="button" class="alt" id="tpaste">Φτιάξε διαδρομή και ξενάγηση</button></details>
 <p class="fine">Αν το site δεν επιτρέπει άμεση ανάγνωση, η διεύθυνση στέλνεται στην υπηρεσία Jina Reader για να τη διαβάσει. Μη βάζεις ιδιωτικούς συνδέσμους κράτησης.</p></form>
 <section id="route"><h2>Η διαδρομή σου</h2>
@@ -444,12 +444,12 @@ function show(p){if(p!==sel){if(speaking&&!moving())hush();full=false;$('del').d
 let last;
 function setPos(la,lo,from){const jump=src!==from;pos={la,lo};src=from;const h=here(),n=near();
  const arrived=moving()?advance():null;
- if(arrived)log(arrived.p,route.indexOf(arrived)+1);else if(h&&moving()&&nextStop()?.p!==h)log(h);
+ if(arrived)log(arrived.p,route.indexOf(arrived)+1);else if(h&&moving()&&nextStop()?.p!==h&&!backTo(h))log(h);
  if(arrived){show(arrived.p);told.add(arrived.p.i);look(from==='gps'?pos:arrived.p,5);mark(arrived.p);
-  if($('auto').checked){const nx=nextStop();tell(arrived.p.rec?about(arrived.p,true):[['s'+(route.indexOf(arrived)+1),`Φτάσαμε στην ${ord(route.indexOf(arrived))} μας στάση.`],...about(arrived.p,true),...(nx?[['next','Όταν είστε έτοιμοι, συνεχίζουμε για:'],nm(nx.p)]:[['end','Εδώ ολοκληρώνεται η σημερινή μας ξενάγηση. Σας ευχαριστώ.']])],'stop')}
+  if($('auto').checked){const nx=nextStop();tell(backTo(arrived.p)?[['s'+(route.indexOf(arrived)+1),'Φτάσαμε στην τελευταία μας στάση.'],nm(arrived.p),['end','Εδώ ολοκληρώνεται η σημερινή μας ξενάγηση. Σας ευχαριστώ.']]:arrived.p.rec?about(arrived.p,true):[['s'+(route.indexOf(arrived)+1),`Φτάσαμε στην ${ord(route.indexOf(arrived))} μας στάση.`],...about(arrived.p,true),...(nx?[['next','Όταν είστε έτοιμοι, συνεχίζουμε για:'],nm(nx.p)]:[['end','Εδώ ολοκληρώνεται η σημερινή μας ξενάγηση. Σας ευχαριστώ.']])],'stop')}
   if(!nextStop())finish()}
  else if(h){if(h!==last||jump){show(h);if(from!=='ride')look(from==='gps'?pos:h,from==='tap'?1:5);if(from==='gps')mark(h);
-   if(!first&&$('auto').checked&&!told.has(h.i)&&!(moving()&&nextStop()?.p===h)){told.add(h.i);moving()?tell(about(h,false),'pass'):say(h)}}else show(sel||h)}
+   if(!first&&$('auto').checked&&!told.has(h.i)&&!(moving()&&(nextStop()?.p===h||backTo(h)))){told.add(h.i);moving()?tell(about(h,false),'pass'):say(h)}}else show(sel||h)}
  else if(moving()&&nextStop())show(sel||nextStop().p);
  else if(n[0].d>45)show(sel||P[0]);
  else show(last!==null||jump?n[0].p:sel);
@@ -493,6 +493,8 @@ $('skip').onclick=()=>{const q=nextStop();if(q){q.done=true;save();if(nextStop()
 $('put').onclick=()=>{const e=route.find(q=>!q.p);if(e)e.p=sel;else if(route.length<10)route.push({p:sel});else return;save();panel();show(sel)};
 $('more').onclick=()=>{full=true;show(sel)};
 /* Καρτέλα: τι θα ακούσεις */
+// 2η ημέρα: ξεκινά και τελειώνει στη Σητεία, οπότε δεν ακούγεται ξανά το «Καλώς ήρθατε στη Σητεία»
+function backTo(p){const S=route.filter(q=>q.p);return p?.n==='Σητεία'&&S.at(-1)?.p===p&&S.some(q=>q.p.n==='Μονή Τοπλού')}
 const recall=()=>{told.clear();for(const h of heard){const p=P.find(p=>p.n===h.n);if(p)told.add(p.i)}};
 function log(p,stop=0){const o=heard.find(h=>h.n===p.n);if(o){if(stop)o.stop=stop;return}
  heard.push({n:p.n,stop,on:$('auto').checked,t:new Date().toLocaleTimeString('el',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'})});save()}
@@ -513,7 +515,7 @@ function ahead(){const S=route.filter(q=>q.p&&!q.done),out=new Map(),was=new Set
 let shown='';
 function script(){const live=started||moving();let h='',n=0;
  if(live){const N=ahead();n=N.length;
-  const li=(p,name,c,top,go)=>`<li class="${c}"><small>${top}</small><b>${esc(name)}</b>${p?.text?`<p>${c.includes('stop')?whole(p):p.text}</p>`:''}${p&&go?`<button class="alt" data-i="${p.i}">Άκουσέ το</button>`:''}</li>`;
+  const li=(p,name,c,top,go)=>`<li class="${c}"><small>${top}</small><b>${esc(name)}</b>${p?.text?`<p>${backTo(p)?'Επιστροφή στη Σητεία.':c.includes('stop')?whole(p):p.text}</p>`:''}${p&&go?`<button class="alt" data-i="${p.i}">Άκουσέ το</button>`:''}</li>`;
   h=heard.map(o=>li(P.find(p=>p.n===o.n),o.n,'past'+(o.stop?' stop':''),(o.stop?ord(o.stop-1)+' στάση, ':'')+(o.on?'ακούστηκε ':'πέρασες ')+esc(String(o.t)))).join('')+
    N.map(o=>li(o.p,o.p.n,o.stop?'stop':'',(o.stop?ord(o.stop-1)+' στάση':o.maybe?'Αν περάσεις κοντά':'Στη διαδρομή')+', σε '+dist(o.at),1)).join('')}
  $('hint').textContent=!live?'Πάτησε «Ξεκίνα» στην καρτέλα «Διαδρομή» για να δεις εδώ, με τη σειρά, τα μέρη που θα αναφέρει η εφαρμογή.':
@@ -648,6 +650,7 @@ $('tplay').onclick=()=>{if(!moving())$('go').click();$('tplay').hidden=true;tab(
 const ready=(title,names)=>()=>{if(moving()){$('tmsg').textContent='Σταμάτα πρώτα την ξενάγηση για να αλλάξει η διαδρομή.';return}
  route=names.map(n=>({p:P.find(p=>p.n===n)}));$('tday').hidden=$('tstart').hidden=true;plan=null;edited();$('tplay').hidden=false;$('tmsg').textContent=title+': '+names.join(', ')+'. Άλλαξε τις στάσεις παρακάτω, αν χρειάζεται.'};
 $('tday1').onclick=ready('1η ημέρα',['Άγιος Γεώργιος Σεληνάρι','Μονή Κρεμαστών','Σητεία']);
+$('tday2').onclick=ready('2η ημέρα',['Μονή Τοπλού','Παλαίκαστρο','Σητεία']);
 $('tcavo').onclick=ready('Διαδρομή για Κάβο Σίδερο',['Άγιος Γεώργιος Σεληνάρι','Σητεία','Μονή Τοπλού','Βάι','Ίτανος','Κάβο Σίδερο']);
 $('tpick').onchange=e=>{if(!moving())pickDay(+e.target.value)};
 $('tfirst').onchange=e=>{if(e.target.value&&planText){usePlan(planText,e.target.value);keepTour()}};
