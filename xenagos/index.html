@@ -54,9 +54,19 @@ h1{font-size:clamp(28px,6vw,40px)}
 .alt{background:none;border:1.5px solid var(--line);border-radius:10px;padding:8px 14px;font-weight:600;text-decoration:none;color:inherit;display:inline-flex;align-items:center;min-height:44px}
 .acts{display:flex;flex-wrap:wrap;gap:10px}
 #note{padding-top:14px;font-weight:600}#note:empty{display:none}
-#music{border-bottom:1px solid var(--line)}#music>summary{padding-block:14px;cursor:pointer;font-weight:600;font-size:18px}#music[open]{padding-bottom:18px}#music label[for=murl]{font-weight:600}
-#music .acts{margin-top:10px}#mfile{position:absolute;opacity:0;width:1px;height:1px}#mfile:focus-visible+*,label:has(+#mfile:focus-visible){outline:3px solid var(--red);outline-offset:2px}#music label.alt{cursor:pointer}
-#mmsg{margin-top:10px;color:var(--soft)}#mbox{margin-top:12px;height:220px;max-width:480px}#mbox iframe{display:block;width:100%;height:100%;border:0}#mplay{display:block;width:100%;max-width:480px;margin-top:12px}#mplay[hidden]{display:none}
+main{display:flex;flex-direction:column}main>*{order:1}main>footer{order:9}
+#tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);order:0}
+#tabs button{flex:1;background:none;border:0;border-bottom:4px solid transparent;padding:10px 6px;font-weight:600;font-size:18px;color:var(--soft);min-height:56px}
+#tabs [aria-selected=true]{color:var(--ink);border-color:var(--red)}
+[data-tab="1"] #pm,[data-tab="2"] #pt{display:none}
+/* ο player μένει πάντα στη σελίδα: πάνω στη «Μουσική», κάτω από την ξενάγηση στην άλλη καρτέλα */
+[data-tab="1"]>#mbox,[data-tab="1"]>#mplay{order:5}
+#mbar{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:12px;align-items:center;padding-block:10px;border-bottom:1px solid var(--line)}#mbar button{width:48px;height:48px;padding:0;justify-content:center}#mname{font-weight:600;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#mbox{margin-top:16px;aspect-ratio:16/9;min-height:200px;width:100%;max-width:640px}#mbox iframe{display:block;width:100%;height:100%;border:0}#mplay{width:100%;max-width:640px;margin-top:16px}
+#pm{padding-bottom:20px}#mmsg{margin-top:14px;color:var(--soft)}#mh{font-size:24px;margin-top:20px}
+#mlist{list-style:none;margin:6px 0 20px;padding:0}#mlist li{display:flex;gap:8px;border-bottom:1px solid var(--line)}#mlist button{background:none;border:0;padding:8px 0;min-height:56px}
+#mlist .go{flex:1;display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:center;text-align:start;font-weight:600}#mlist small{display:block;font-weight:400;font-size:14px;color:var(--soft)}#mlist .on{color:var(--red)}#mlist .rm{width:48px;font-size:20px}
+#mform label{font-weight:600}#pm .acts{margin-top:12px}#mfile{position:absolute;opacity:0;width:1px;height:1px}label:has(+#mfile:focus-visible){outline:3px solid var(--red);outline-offset:2px}#pm label.alt{cursor:pointer}#pm .fine{font-size:14px;color:var(--soft);margin-top:12px}
 #other{margin-top:8px;border-bottom:1px solid var(--line)}#other>summary{padding-block:16px;cursor:pointer;font-weight:600}
 #ownlist{list-style:none;margin:0;padding:0}#ownlist li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-block:8px}#ownlist b{flex:1 1 140px}
 #live{padding-block:18px 32px}
@@ -76,13 +86,18 @@ h1{font-size:clamp(28px,6vw,40px)}
 #script li>button{width:48px;height:48px;padding:0;justify-content:center}
 footer{font-size:14px;color:var(--soft);margin-block:24px 40px;max-width:70ch}
 </style>
-<main class="wrap">
-<details id="music"><summary>Μουσική</summary>
-<form id="mform" novalidate><label for="murl">Σύνδεσμος από YouTube, τραγούδι ή λίστα</label>
-<div class="row"><input id="murl" type="url" inputmode="url" autocomplete="off" placeholder="https://youtube.com/…"><button class="main">Βάλε μουσική</button></div></form>
-<div class="acts"><label class="alt" for="mfile">Τραγούδια από το κινητό</label><input id="mfile" type="file" accept="audio/*" multiple><button type="button" class="alt" id="mnext" hidden>Επόμενο τραγούδι</button></div>
+<main class="wrap" data-tab="1">
+<div id="tabs" role="tablist" aria-label="Προβολή"><button role="tab" id="t1" aria-controls="pt" aria-selected="true">Ξενάγηση</button><button role="tab" id="t2" aria-controls="pm" aria-selected="false" tabindex="-1">Μουσική</button></div>
+<div id="mbar" hidden><button class="alt" id="mtog" aria-label="Παίξε τη μουσική"></button><p id="mname"></p><button type="button" class="alt" id="mnext" aria-label="Επόμενο τραγούδι"><svg width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M2 1l10 8-10 8zM13 1h3v16h-3z"/></svg></button></div>
+<div id="mbox" hidden></div><audio id="mplay" controls hidden></audio>
+<section id="pm" role="tabpanel" aria-labelledby="t2">
 <p id="mmsg" role="status">Η μουσική σταματά όταν μιλά ο ξεναγός και συνεχίζει μόλις τελειώσει.</p>
-<div id="mbox" hidden></div><audio id="mplay" controls hidden></audio></details>
+<h2 id="mh">Διάλεξε μουσική</h2><ul id="mlist"></ul>
+<form id="mform" novalidate><label for="murl">Βάλε δική σου από το YouTube</label>
+<div class="row"><input id="murl" type="url" inputmode="url" autocomplete="off" placeholder="Σύνδεσμος YouTube"><button class="main">Παίξε</button></div></form>
+<div class="acts"><a class="alt" id="mfind" href="https://m.youtube.com/" target="_blank" rel="noopener">Ψάξε στο YouTube</a><label class="alt" for="mfile">Τραγούδια από το κινητό</label><input id="mfile" type="file" accept="audio/*" multiple></div>
+<p class="fine" id="mhow">Στο YouTube πάτα «Κοινοποίηση», μετά «Αντιγραφή συνδέσμου», και επικόλλησέ τον εδώ. Μένει στη λίστα για την επόμενη φορά.</p></section>
+<div id="pt" role="tabpanel" aria-labelledby="t1">
 <p id="note" role="status"></p>
 <div id="idle"><ol id="days"></ol>
 <details id="other"><summary>Άλλη διαδρομή</summary>
@@ -105,7 +120,7 @@ footer{font-size:14px;color:var(--soft);margin-block:24px 40px;max-width:70ch}
 <section id="live" hidden><p id="title"></p><p id="next"></p><p id="prog"></p><div id="meter"><i></i></div>
 <div class="acts"><button class="main" id="stop">Σταμάτα την ξενάγηση</button><button class="alt" id="skip">Παράλειψε τη στάση</button><a class="alt" id="gmap" target="_blank" rel="noopener" hidden>Google Maps</a></div>
 <section id="card"><p id="where"></p><h2 id="name"></h2><p id="text"></p><button class="main" id="say">Άκουσέ το</button></section>
-<h2 id="list">Τι θα ακούσεις</h2><ol id="script"></ol></section>
+<h2 id="list">Τι θα ακούσεις</h2><ol id="script"></ol></section></div>
 <footer>Κράτα την οθόνη ανοιχτή στη διάρκεια της ξενάγησης. Οι αποστάσεις και η διακεκομμένη γραμμή είναι σε ευθεία, όχι πάνω στον δρόμο. Για οδήγηση άνοιξε το Google Maps, που παίρνει έως 4 στάσεις τη φορά. Οι θέσεις είναι κατά προσέγγιση, όχι για πλοήγηση σε μονοπάτια ή θάλασσα. Θέσεις: Pleiades (CC BY) και GeoNames (CC BY), θέσεις χωριών του Λασιθίου: © συνεισφέροντες OpenStreetMap (ODbL), ακτογραμμή: Natural Earth. Η αφήγηση γίνεται με συνθετική φωνή: ElevenLabs (elevenlabs.io). Η μουσική από σύνδεσμο παίζει μέσω YouTube.</footer></main>
 <script>
 {
@@ -410,7 +425,8 @@ let yt=null,songs=[],song=0,held=false,back=0;
 const playing=()=>songs.length?!$('mplay').paused:!!yt?.getPlayerState&&[1,3].includes(yt.getPlayerState());
 const music=on=>{if(songs.length)on?$('mplay').play().catch(()=>{}):$('mplay').pause();else on?yt?.playVideo?.():yt?.pauseVideo?.()};
 const duck=on=>{clearTimeout(back);
- if(on){if(playing()){held=true;music(false)}}else if(held)back=setTimeout(()=>{held=false;music(true)},900);
+ if(on){if(playing()){held=true;music(false)}}else if(held)back=setTimeout(()=>{held=false;music(true);mbar()},900);
+ setTimeout(mbar);
  // σε iPhone η μουσική άλλης εφαρμογής κάνει κι αυτή παύση, στο Android μόνο χαμηλώνει όπου επιτρέπεται
  try{if(navigator.audioSession)navigator.audioSession.type=on?'transient-solo':'auto'}catch{}
  on&&!songs.length&&!yt?low.play().catch(()=>{}):low.pause()};
@@ -440,22 +456,43 @@ const welcome=()=>day&&tell([TRIP[day].hello],'intro');
 $('say').onclick=()=>{unlock();speaking?hush():sel?say(sel):welcome()};
 
 /* Μουσική */
-const mmsg=t=>{$('mmsg').textContent=t},drop1=()=>{clearTimeout(back);held=false;songs.forEach(f=>URL.revokeObjectURL(f.u));songs=[];$('mplay').pause();$('mplay').removeAttribute('src');$('mplay').hidden=$('mnext').hidden=true;try{yt?.destroy?.()}catch{}yt=null;$('mbox').hidden=true;$('mbox').innerHTML='<div id="ytp"></div>'};
-const ytIds=t=>{try{const u=new URL(/^https?:/i.test(t)?t:'https://'+t);if(!/(^|\.)(youtube\.com|youtu\.be|youtube-nocookie\.com)$/.test(u.hostname))return null;const p=u.pathname.split('/').filter(Boolean),v=u.searchParams.get('v')||(u.hostname.endsWith('youtu.be')?p[0]:/^(shorts|live|embed)$/.test(p[0])?p[1]:''),l=u.searchParams.get('list');return/^[\w-]{11}$/.test(v||'')||/^[\w-]+$/.test(l||'')?{v:/^[\w-]{11}$/.test(v||'')?v:'',l:l&&/^[\w-]+$/.test(l)?l:''}:null}catch{return null}};
+// έτοιμες επιλογές: ελέγχθηκε ότι παίζουν ενσωματωμένες
+const MIX=[{"u": "https://www.youtube.com/watch?v=QMrv5lTqBis", "n": "Χριστουγεννιάτικα και κάλαντα", "s": "Από όλη την Ελλάδα, 2 ώρες"}, {"u": "https://www.youtube.com/watch?v=vptzJiT63fU", "n": "Κρητική μουσική, λύρα και λαούτο", "s": "Ορχηστρική, 3 ώρες"}, {"u": "https://www.youtube.com/watch?v=4hx2FK7I6zo", "n": "Ελληνικά έντεχνα", "s": "2 ώρες"}, {"u": "https://www.youtube.com/watch?v=ENinEkGbQ2U", "n": "Χριστουγεννιάτικη τζαζ", "s": "Ορχηστρική, 2 ώρες"}];
+const RULE='Η μουσική σταματά όταν μιλά ο ξεναγός και συνεχίζει μόλις τελειώσει.';
+let mine=[],cur='',title='',stuck=0;try{mine=(JSON.parse(localStorage.getItem('crete-songs'))||[]).filter(o=>o&&typeof o.u==='string'&&ytIds(o.u)).slice(0,30)}catch{}
+const mmsg=t=>{$('mmsg').textContent=t};
+const I=p=>`<svg width="18" height="18" fill="currentColor" aria-hidden="true"><path d="${p}"/></svg>`,PLAY='M3 1l13 8-13 8z',PAUSE='M3 1h4v16H3zM11 1h4v16h-4z';
+function mbar(){const on=playing()||held;$('mbar').hidden=!yt&&!songs.length;$('mname').textContent=held&&speaking?'Παύση, μιλά ο ξεναγός':title;$('mtog').innerHTML=I(on?PAUSE:PLAY);$('mtog').setAttribute('aria-label',on?'Παύση μουσικής':'Παίξε τη μουσική');$('mnext').hidden=!(songs.length>1||yt&&ytIds(cur)?.l)}
+function mrows(){$('mlist').innerHTML=(framed?[]:[...MIX,...mine]).map((o,i)=>`<li><button class="go${o.u===cur?' on':''}" data-i="${i}">${I(PLAY)}<span>${esc(o.n)}${o.s?`<small>${esc(o.s)}</small>`:''}</span></button>${i>=MIX.length?`<button class="rm" data-rm="${i-MIX.length}" aria-label="Αφαίρεση: ${esc(o.n)}">×</button>`:''}</li>`).join('')}
+const drop1=()=>{clearTimeout(back);clearTimeout(stuck);held=false;songs.forEach(f=>URL.revokeObjectURL(f.u));songs=[];cur=title='';$('mplay').pause();$('mplay').removeAttribute('src');$('mplay').hidden=true;try{yt?.destroy?.()}catch{}yt=null;$('mbox').hidden=true;$('mbox').innerHTML='<div id="ytp"></div>'};
+function ytIds(t){try{const u=new URL(/^https?:/i.test(t)?t:'https://'+t);if(!/(^|\.)(youtube\.com|youtu\.be|youtube-nocookie\.com)$/.test(u.hostname))return null;const p=u.pathname.split('/').filter(Boolean),v=u.searchParams.get('v')||(u.hostname.endsWith('youtu.be')?p[0]:/^(shorts|live|embed)$/.test(p[0])?p[1]:''),l=u.searchParams.get('list');return/^[\w-]{11}$/.test(v||'')||/^[\w-]+$/.test(l||'')?{v:/^[\w-]{11}$/.test(v||'')?v:'',l:l&&/^[\w-]+$/.test(l)?l:''}:null}catch{return null}}
 let ytApi=null;const loadYt=()=>ytApi??=new Promise((ok,no)=>{const e=document.createElement('script');window.onYouTubeIframeAPIReady=()=>ok(window.YT);e.src='https://www.youtube.com/iframe_api';e.onerror=()=>{ytApi=null;no()};document.head.append(e)});
-async function setMusic(t,go){const x=ytIds(t);if(!x){mmsg('Βάλε έναν σύνδεσμο από το YouTube, τραγούδι ή λίστα.');return}
- drop1();$('mbox').hidden=false;$('music').open=true;mmsg('Φορτώνει η μουσική.');
- try{const Y=await loadYt();yt=new Y.Player('ytp',{width:'100%',height:'100%',videoId:x.v||undefined,playerVars:{playsinline:1,rel:0,...(x.l?{listType:'playlist',list:x.l}:{})},events:{
-   onReady:()=>{$('mnext').hidden=!x.l;mmsg(go?'Η μουσική σταματά όταν μιλά ο ξεναγός και συνεχίζει μόλις τελειώσει.':'Πάτα το play για να ξεκινήσει η μουσική.');if(go){if(speaking)held=true;else yt.playVideo()}},
-   onStateChange:e=>{if(e.data===1){if(speaking&&!held){held=true;yt.pauseVideo()}mmsg('Η μουσική σταματά όταν μιλά ο ξεναγός και συνεχίζει μόλις τελειώσει.')}if(e.data===0&&!x.l)yt.playVideo()},
-   onError:e=>{mmsg([101,150,153].includes(e.data)?'Αυτό το βίντεο δεν επιτρέπεται να παίξει εκτός YouTube. Δοκίμασε άλλο.':'Η μουσική δεν φορτώθηκε. Έλεγξε τον σύνδεσμο.');if(x.l)setTimeout(()=>yt?.nextVideo?.(),1500)}}});
-  try{localStorage.setItem('crete-music',t)}catch{}}catch{mmsg('Δεν φορτώθηκε το YouTube. Έλεγξε τη σύνδεση στο internet.')}}
-$('mform').onsubmit=e=>{e.preventDefault();unlock();setMusic($('murl').value.trim(),true)};
-const playSong=i=>{song=(i+songs.length)%songs.length;$('mplay').src=songs[song].u;mmsg(`${song+1} από ${songs.length}: ${songs[song].n}`);if(speaking)held=true;else $('mplay').play().catch(()=>{})};
-$('mfile').onchange=e=>{const F=[...e.target.files];if(!F.length)return;unlock();drop1();songs=F.map(f=>({n:f.name.replace(/\.\w+$/,''),u:URL.createObjectURL(f)}));$('mplay').hidden=false;$('mnext').hidden=songs.length<2;playSong(0);e.target.value=''};
+const keepSongs=()=>{try{localStorage.setItem('crete-songs',JSON.stringify(mine))}catch{}};
+async function setMusic(t,go){const x=ytIds(t);if(!x){mmsg('Βάλε έναν σύνδεσμο από το YouTube, για τραγούδι ή λίστα.');return}
+ drop1();cur=t;const own=![...MIX,...mine].some(o=>o.u===t),known=[...MIX,...mine].find(o=>o.u===t);title=known?.n||'Μουσική από το YouTube';$('mbox').hidden=false;mmsg('Φορτώνει η μουσική.');mrows();
+ let Y;try{Y=await loadYt()}catch{if(cur===t){drop1();mmsg('Δεν φορτώθηκε το YouTube. Έλεγξε τη σύνδεση στο internet.');mbar();mrows()}return}
+ if(cur!==t)return;
+ const bad=m=>{clearTimeout(stuck);mmsg(m)};
+ yt=new Y.Player('ytp',{width:'100%',height:'100%',videoId:x.v||undefined,playerVars:{playsinline:1,rel:0,...(x.l?{listType:'playlist',list:x.l}:{})},events:{
+   onReady:()=>{if(cur!==t)return;mmsg(go?RULE:'Πάτα το play για να ξεκινήσει η μουσική.');if(go){if(speaking)held=true;else{yt.playVideo();stuck=setTimeout(()=>bad('Η μουσική δεν ξεκίνησε. Πάτα το play μέσα στο βίντεο ή δοκίμασε άλλο.'),8000)}}mbar()},
+   onStateChange:e=>{if(cur!==t)return;if(e.data===1){clearTimeout(stuck);if(speaking&&!held){held=true;yt.pauseVideo()}mmsg(RULE);const n=yt.getVideoData?.().title;if(n&&!MIX.some(o=>o.u===t))title=n;
+      // μένει στη λίστα μόνο ό,τι έπαιξε πραγματικά
+      if(own&&!mine.some(o=>o.u===t)){mine.unshift({u:t,n:n||title,s:x.l?'Λίστα YouTube':'YouTube'});mine.length=Math.min(mine.length,30);keepSongs();mrows()}
+      try{localStorage.setItem('crete-music',t)}catch{}}
+     if(e.data===0&&!x.l)yt.playVideo();mbar()},
+   onError:e=>{if(cur!==t)return;bad([101,150,153].includes(e.data)?'Αυτό το βίντεο δεν επιτρέπεται να παίξει εκτός YouTube. Δοκίμασε άλλο.':'Η μουσική δεν φορτώθηκε. Δοκίμασε άλλο σύνδεσμο.');if(x.l)setTimeout(()=>cur===t&&yt?.nextVideo?.(),1500)}}});mbar()}
+$('mform').onsubmit=e=>{e.preventDefault();unlock();setMusic($('murl').value.trim(),true).then(()=>{if(cur)$('murl').value=''})};
+$('mlist').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.rm){mine.splice(+b.dataset.rm,1);keepSongs();mrows();return}unlock();const o=[...MIX,...mine][b.dataset.i];if(o.u===cur&&yt)return $('mtog').click();setMusic(o.u,true);$('tabs').scrollIntoView()};
+const playSong=i=>{song=(i+songs.length)%songs.length;$('mplay').src=songs[song].u;title=songs[song].n;mmsg(songs.length>1?`Τραγούδι ${song+1} από ${songs.length}. ${RULE}`:RULE);if(speaking)held=true;else $('mplay').play().catch(()=>{});mbar()};
+$('mfile').onchange=e=>{const F=[...e.target.files];if(!F.length)return;unlock();drop1();songs=F.map(f=>({n:f.name.replace(/\.\w+$/,''),u:URL.createObjectURL(f)}));$('mplay').hidden=false;mrows();playSong(0);e.target.value=''};
 $('mplay').onended=()=>playSong(song+1);$('mplay').onerror=()=>{if(songs.length)mmsg('Αυτό το αρχείο δεν παίζει: '+songs[song].n)};
-$('mplay').onplay=()=>{if(speaking&&!held){held=true;$('mplay').pause()}};
+$('mplay').onplay=()=>{if(speaking&&!held){held=true;$('mplay').pause()}mbar()};$('mplay').onpause=mbar;
+// παύση με το χέρι: δεν ξαναρχίζει μόνη της μετά την ξενάγηση
+$('mtog').onclick=()=>{unlock();if(held){clearTimeout(back);held=false}else if(playing())music(false);else if(speaking)held=true;else music(true);mbar()};
 $('mnext').onclick=()=>{if(songs.length)playSong(song+1);else yt?.nextVideo?.()};
+const tab=n=>{document.querySelector('main').dataset.tab=n;for(const i of[1,2]){$('t'+i).setAttribute('aria-selected',i===n);$('t'+i).tabIndex=i===n?0:-1}};
+$('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);
+$('tabs').onkeydown=e=>{if(/^Arrow(Left|Right)$/.test(e.key)){const n=$('t1').tabIndex?1:2;tab(n);$('t'+n).focus()}};
 
 /* Θέση και αναγνώριση */
 function show(p){if(p!==sel&&speaking&&!moving())hush();sel=p;$('card').hidden=!p&&!day;
@@ -685,7 +722,7 @@ function start(d){d=d||{};
  unpack(d.route);if(!framed&&!d.route)try{unpack(JSON.parse(localStorage.getItem('crete-route')))}catch{}
  if(framed){$('turl').disabled=$('tgo').disabled=true;$('tlive').hidden=false;$('tour').querySelector('details').open=true;$('tmsg').textContent='Μέσα στο Claude δεν ανοίγουν διευθύνσεις tour. Χρησιμοποίησε την κανονική εφαρμογή ή επικόλλησε το πρόγραμμα παρακάτω.';$('note').textContent='Δοκιμή χωρίς GPS: εδώ η κίνηση είναι προσομοίωση.'}
  pack1('t').catch(()=>{});panel();
- if(framed)$('mform').hidden=true;else try{const m=localStorage.getItem('crete-music');if(m){$('murl').value=m;setMusic(m,false)}}catch{}
+ if(framed){$('mform').hidden=$('mfind').hidden=$('mhow').hidden=$('mh').hidden=true;mmsg('Μέσα στο Claude παίζουν μόνο τραγούδια από τη συσκευή. Το YouTube δουλεύει στην κανονική εφαρμογή.')}mrows();if(!framed)try{const m=localStorage.getItem('crete-music');if(m&&ytIds(m))setMusic(m,false)}catch{}
  // αποθηκευμένο tour: αν άλλαξε η μέρα, φέρνει μόνο του τη νέα διαδρομή
  if(d.turl)$('turl').value=d.turl;if(d.ttext)$('ttext').value=d.ttext;
  if(!d.turl&&!d.ttext&&!day)try{const o=JSON.parse(localStorage.getItem('crete-tour'));if(o){$('turl').value=o.u||'';$('ttext').value=o.text||'';if(o.day!==iso(new Date())&&!moving()){if(o.u&&!framed)readTour().then(()=>{if(plan?.need&&o.first){usePlan(planText,o.first);keepTour()}});else if(o.text){usePlan(o.text,o.first);keepTour()}}}}catch{}
